@@ -1,0 +1,81 @@
+{
+  "name": "LeaveFlow",
+  "tagline": "Leave requests, approvals, balances and a team calendar in Google Sheets",
+  "shortDescription": "Request leave with working-day counts, approve it with email notifications, track yearly balances per employee and see who is away on a team calendar, all in your spreadsheet.",
+  "description": "LeaveFlow turns a Google Sheets spreadsheet into a simple leave management system for small teams. One click creates sheets for employees, leave types, requests, public holidays, balances and a team calendar.\n\nEmployees or HR submit requests from the sidebar or a dialog. LeaveFlow counts only working days, skips the holidays you list, supports half days, and shows the balance left before the request is sent. Overlapping requests and requests above the balance are refused with a clear message.\n\nApprovers (a list you set, or the manager named on the request) approve or reject pending requests in the sidebar with a comment; nobody can decide their own request. The manager is emailed about new requests and the employee about the decision, with the dates, days and remaining balance. Leave types that need no approval, such as sick leave, are approved automatically.\n\nBalances are calculated from the requests for each leave year: approved leave is taken, pending leave is reserved, and Annual Leave is prorated for people who start during the year. You choose the working week, add your own public holidays and, if you want accrual, set a monthly or yearly rule with a carry-over cap and a maximum balance. A month calendar shows who is away, and a report sheet summarises days taken by employee, month and department.\n\nLeaveFlow only works with the spreadsheet you open it in. Your data stays in that spreadsheet; the only thing it sends are the notification emails, from your own account.",
+  "category": "HR & legal",
+  "features": [
+    "One-click setup of employee, leave type, request, holiday, balance and calendar sheets",
+    "Leave requests with a working-day count and balance preview",
+    "Working week of your choice; weekends and your own public holidays (also yearly repeating ones) are never counted; half days count 0.5",
+    "Approve or reject in the sidebar, with comments; only approvers (or the request's manager) can decide, never the employee",
+    "Email notifications to managers and employees (MailApp)",
+    "Automatic approval for leave types that need none",
+    "Yearly balances per employee and leave type, with proration for new starters",
+    "Optional accrual rule (monthly or yearly) with carry-over cap and maximum balance",
+    "Leave year starting on any month and day",
+    "Month view team calendar of approved and pending leave",
+    "Leave report by employee, month and department",
+    "Setup never overwrites existing data"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > LeaveFlow > Setup Leave System.",
+    "Replace the example employees in the Employees sheet with your team, including email, manager email and start date.",
+    "Choose Extensions > LeaveFlow > Leave Settings to set your working week, leave year, public holidays, approvers and, if you use one, an accrual rule.",
+    "Choose Extensions > LeaveFlow > Submit Leave Request, pick the employee, leave type and dates, and submit.",
+    "Open Extensions > LeaveFlow > Open LeaveFlow: approvers approve or reject pending requests there, and balances and accrued entitlement are shown.",
+    "Use View Team Calendar to see who is away and Generate Reports for the Leave Report sheet."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the LeaveFlow menu, the sidebar and the request form, team calendar, settings and help dialogs inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Sends the notification emails about new, approved, rejected and cancelled leave requests from the user's account to the employee and manager addresses in the Employees sheet. LeaveFlow cannot read any mail."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Creates and updates the LeaveFlow sheets (employees, leave types, requests, holidays, balances, team calendar and report) in the spreadsheet where the add-on is used, and reads them for the sidebar and dialogs. It cannot access any other file."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Reads the signed-in user's email address to record who approved or rejected a request, to check the user is an approver (and not the employee), and to preselect the user's own employee record."
+    }
+  ],
+  "dataUse": [
+    "LeaveFlow reads and writes only the spreadsheet in which you use it.",
+    "Employee details, leave requests, balances, holidays and reports are stored in sheets of that spreadsheet in your Google account, visible to everyone the spreadsheet is shared with.",
+    "Settings (working week, leave year, accrual rule), the approver list and the last request number are stored in the spreadsheet's document properties.",
+    "Your email address is read only to record you as the approver of requests you decide, to check you are allowed to decide them, and to find your own employee record.",
+    "Notification emails are sent through Google from your account to the employee and manager addresses in the Employees sheet; they contain the employee name, leave type, dates, days, reason, comments, remaining balance and a link to the spreadsheet.",
+    "No data is sent outside Google: LeaveFlow calls no external service and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "leave management",
+    "leave tracker",
+    "time off",
+    "PTO",
+    "vacation tracker",
+    "absence management",
+    "leave approval",
+    "leave balance",
+    "team calendar",
+    "HR",
+    "Google Sheets add-on"
+  ],
+  "screenshot": {
+    "open": "openSidebar",
+    "sheet": "Leave Requests",
+    "setup": [
+      {
+        "eval": "PropertiesService.getDocumentProperties().setProperty('leaveflow.approvers', 'tester@example.com');"
+      },
+      {
+        "eval": "(function () { var d = new Date(); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7)); function day(n) { var x = new Date(d.getTime()); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); } submitLeaveRequest({ employeeId: 'EMP001', leaveType: 'Annual Leave', startDate: day(7), endDate: day(11), reason: 'Family holiday (example)' }); submitLeaveRequest({ employeeId: 'EMP002', leaveType: 'Personal Leave', startDate: day(2), endDate: day(2), reason: 'Moving house (example)' }); var done = submitLeaveRequest({ employeeId: 'EMP003', leaveType: 'Annual Leave', startDate: day(14), endDate: day(15), reason: 'Long weekend (example)' }); updateRequestStatus(done.requestId, 'Approved', 'Enjoy (example)'); })();"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <?!= include('styles') ?>
+    <style>
+        body {
+            padding: 16px;
+            line-height: 1.45;
+        }
+
+        h3 {
+            color: #117a8b;
+            margin: 0 0 6px 0;
+            font-size: 15px;
+        }
+
+        .section p, .section li {
+            margin: 4px 0;
+        }
+
+        .section ul, .section ol {
+            margin: 4px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <h3>Getting started</h3>
+        <ol>
+            <li>Choose <strong>Extensions &gt; LeaveFlow &gt; Setup Leave System</strong>. LeaveFlow creates the sheets <em>Employees</em>, <em>Leave Types</em>, <em>Leave Requests</em>, <em>Holidays</em>, <em>Leave Balances</em> and <em>Team Calendar</em>. Running setup again only adds missing sheets; it never changes your data.</li>
+            <li>Replace the three example employees (marked "(Example)") with your team. Each person needs a unique <strong>Employee ID</strong>; add their email and their manager's email so LeaveFlow can send notifications. Employees whose <strong>Employment Status</strong> is not empty or "Active" are hidden.</li>
+            <li>Check the <strong>Leave Types</strong> sheet: <em>Max Days Per Year</em> is the yearly allowance (leave it empty for no limit), <em>Requires Approval</em> "No" approves requests automatically, and <em>Active</em> "No" hides a type.</li>
+            <li>Open <strong>Leave Settings</strong>: choose your working week, add the public holidays your organisation observes (the list starts empty; LeaveFlow ships no national calendar) and name the people who may approve requests.</li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h3>Requesting leave</h3>
+        <p>Use <strong>Submit Leave Request</strong> in the menu or <strong>New request</strong> in the sidebar. Choose the employee, the leave type and the dates; tick <strong>Half day</strong> for half a day. LeaveFlow shows the number of working days and the balance left before you submit. It refuses requests with no working days, requests that overlap the employee's pending or approved leave and (unless turned off in Settings) requests that exceed the balance.</p>
+    </div>
+
+    <div class="section">
+        <h3>Approving and cancelling</h3>
+        <p>Open the sidebar (<strong>Open LeaveFlow</strong>). Under <strong>Pending Requests</strong>, add an optional comment and click <strong>Approve</strong>, or type a reason and click <strong>Reject</strong>. Your Google account is recorded as the approver. Only people on the approver list (<strong>Manage Approvers</strong>) or, when there is no list, the manager named on the request can decide, and nobody can decide their own request. A pending or approved request can be cancelled from <strong>Recent Requests</strong> by the employee, their manager or an approver; its days go back to the balance.</p>
+    </div>
+
+    <div class="section">
+        <h3>Balances</h3>
+        <ul>
+            <li>Balances are for the current leave year (1 January to 31 December unless changed in Leave Settings) and start again every year.</li>
+            <li><strong>Annual Leave</strong> uses each employee's <em>Annual Leave Entitlement</em> (or the leave type's maximum when that is empty). People who start during the leave year get a share in proportion to the days left in the year, rounded to the nearest half day. Other leave types use <em>Max Days Per Year</em>.</li>
+            <li>Approved leave counts as <em>Taken</em>, pending leave as <em>Pending</em>; <em>Available</em> = entitlement - taken - pending. Leave that spans two leave years counts towards each year by working day.</li>
+            <li>Optional accrual: save a rate in <strong>Leave Settings</strong> and entitlement for that leave type is accrued from each employee's Start Date, with unused days carried over up to a cap and a maximum balance. <strong>Apply Accrual and Carry-Over</strong> shows what was carried over and forfeited.</li>
+            <li>The <em>Leave Balances</em> and <em>Team Calendar</em> sheets are calculated from <em>Leave Requests</em> and rewritten after every change; do not type in them. After editing requests, employees or holidays by hand, choose <strong>Recalculate Balances</strong>.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h3>Team calendar and reports</h3>
+        <p><strong>View Team Calendar</strong> shows a month of approved and pending leave, with weekends and holidays shaded. <strong>Generate Reports</strong> writes the <em>Leave Report</em> sheet for the current leave year: days taken by employee and leave type, by month and by department. The report sheet is rebuilt each time.</p>
+    </div>
+
+    <div class="section">
+        <h3>Settings and email</h3>
+        <p><strong>Leave Settings</strong> sets the working days, the date the leave year starts, the accrual rule, the approvers, the public holidays, proration for new starters, whether requests above the balance are refused, and the email notifications. Managers get an email for new and cancelled requests, employees for approvals and rejections. Emails are sent from your Google account (daily limits apply) and only to addresses in the Employees sheet; example.com addresses are skipped.</p>
+    </div>
+
+    <div class="section">
+        <h3>Privacy</h3>
+        <p>All leave data stays in this spreadsheet. LeaveFlow only sends the notification emails described above.</p>
+    </div>
+
+    <div class="button-row" style="justify-content: flex-end;">
+        <button class="btn" style="flex: 0 0 120px;" onclick="google.script.host.close()">Close</button>
+    </div>
+</body>
+</html>

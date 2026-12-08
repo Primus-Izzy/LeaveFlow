@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <?!= include('styles') ?>
+    <style>
+        body {
+            padding: 16px;
+        }
+
+        .days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
+        .days label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: normal;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .field-grid > * {
+            min-width: 0;
+        }
+
+        .holiday-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .holiday-row .holiday-text {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <div id="message" class="message hidden" role="status"></div>
+    <div id="loadingPanel" class="loading">Loading settings...</div>
+
+    <form id="settingsForm" class="hidden" onsubmit="return false;">
+        <div class="section">
+            <div class="section-title">Leave days</div>
+            <div class="form-group">
+                <label>Working days</label>
+                <div class="days" id="workingDays"></div>
+                <div class="hint">Only working days count as leave. Choose any set of weekdays (for example Sunday to Thursday). Holidays are never counted.</div>
+            </div>
+            <div class="field-grid">
+                <div class="form-group">
+                    <label for="leaveYearStartMonth">Leave year starts in</label>
+                    <select id="leaveYearStartMonth"></select>
+                </div>
+                <div class="form-group">
+                    <label for="leaveYearStartDay">on day</label>
+                    <input type="number" id="leaveYearStartDay" min="1" max="31" step="1">
+                </div>
+            </div>
+            <div class="hint" style="margin-bottom: 8px;">Balances are for the current leave year and start again each year.</div>
+            <label class="checkbox-row"><input type="checkbox" id="prorateNewStarters"> Prorate Annual Leave for people who start during the leave year</label>
+            <label class="checkbox-row"><input type="checkbox" id="blockInsufficientBalance"> Refuse requests that exceed the available balance</label>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Accrual and carry-over</div>
+            <div class="hint" style="margin-bottom: 8px;">Optional. With a rate above 0, entitlement for the chosen leave type is accrued from each employee's Start Date instead of being granted in full at the start of the leave year. Nothing accrues until you save a rate.</div>
+            <div class="field-grid">
+                <div class="form-group">
+                    <label for="accrualLeaveType">Leave type</label>
+                    <select id="accrualLeaveType"></select>
+                </div>
+                <div class="form-group">
+                    <label for="accrualFrequency">Rate is per</label>
+                    <select id="accrualFrequency">
+                        <option value="monthly">month</option>
+                        <option value="annual">leave year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="accrualRate">Days (0 = off)</label>
+                    <input type="number" id="accrualRate" min="0" max="366" step="0.25">
+                </div>
+                <div class="form-group">
+                    <label for="accrualCarryOverCap">Carry-over cap (days)</label>
+                    <input type="number" id="accrualCarryOverCap" min="0" step="0.5">
+                </div>
+                <div class="form-group">
+                    <label for="accrualMaxBalance">Maximum balance (blank = none)</label>
+                    <input type="number" id="accrualMaxBalance" min="0" step="0.5">
+                </div>
+            </div>
+            <div class="hint">Unused days carry over to the next leave year up to the cap; the rest are forfeited. Balances are calculated from the rule and the requests, so changing the rule never loses data. Use Extensions &gt; LeaveFlow &gt; Apply Accrual and Carry-Over to see what is carried over and forfeited.</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Approvers</div>
+            <div class="form-group">
+                <label for="approvers">Email addresses allowed to approve or reject</label>
+                <textarea id="approvers" rows="2" placeholder="manager@yourcompany.com, hr@yourcompany.com"></textarea>
+                <div class="hint">Leave blank to let only the manager named on each request decide it. Nobody can decide their own request.</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Email notifications</div>
+            <label class="checkbox-row"><input type="checkbox" id="notifyManagers"> Email the manager about new and cancelled requests</label>
+            <label class="checkbox-row"><input type="checkbox" id="notifyEmployees"> Email the employee when a request is approved or rejected</label>
+            <div class="hint">Emails are sent from your Google account with MailApp, to the addresses in the Employees sheet. Example addresses (example.com) are skipped.</div>
+        </div>
+
+        <div class="button-row">
+            <button type="button" class="btn" id="saveButton" onclick="saveSettings()">Save settings</button>
+            <button type="button" class="btn btn-secondary" onclick="google.script.host.close()">Close</button>
+        </div>
+    </form>
+
+    <div id="holidaysSection" class="section hidden" style="margin-top: 12px;">
+        <div class="section-title">Public holidays</div>
+        <div class="hint" style="margin-bottom: 8px;">LeaveFlow ships no national calendar: add the holidays your organisation observes. They are listed in the Holidays sheet and are never counted as leave days. Adding or removing one recalculates balances and the team calendar.</div>
+        <div id="holidayList"></div>
+        <div class="field-grid" style="margin-top: 8px;">
+            <div class="form-group">
+                <label for="holidayDate">Date</label>
+                <input type="date" id="holidayDate">
+            </div>
+            <div class="form-group">
+                <label for="holidayName">Name</label>
+                <input type="text" id="holidayName" maxlength="100">
+            </div>
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="holidayRepeats"> Repeats every year</label>
+        <button type="button" class="btn btn-secondary" id="addHolidayButton" onclick="addHoliday()">Add holiday</button>
+    </div>
+
+    <script>
+        const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const FLAGS = ['prorateNewStarters', 'blockInsufficientBalance', 'notifyManagers', 'notifyEmployees'];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const days = document.getElementById('workingDays');
+            [1, 2, 3, 4, 5, 6, 0].forEach(function(day) {
+                const label = document.createElement('label');
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.name = 'workingDay';
+                box.value = String(day);
+                label.appendChild(box);
+                label.appendChild(document.createTextNode(' ' + DAY_NAMES[day].slice(0, 3)));
+                days.appendChild(label);
+            });
+            const months = document.getElementById('leaveYearStartMonth');
+            MONTH_NAMES.forEach(function(name, index) {
+                months.add(new Option(name, String(index + 1)));
+            });
+            document.getElementById('holidayList').addEventListener('click', onHolidayClick);
+            google.script.run
+                .withSuccessHandler(renderSettings)
+                .withFailureHandler(function(error) {
+                    document.getElementById('loadingPanel').classList.add('hidden');
+                    showMessage(error.message || String(error), 'error');
+                })
+                .getSettings();
+        });
+
+        function renderSettings(settings) {
+            document.getElementById('loadingPanel').classList.add('hidden');
+            document.getElementById('settingsForm').classList.remove('hidden');
+            document.getElementById('holidaysSection').classList.remove('hidden');
+            document.querySelectorAll('input[name="workingDay"]').forEach(function(box) {
+                box.checked = settings.workingDays.indexOf(Number(box.value)) !== -1;
+            });
+            document.getElementById('leaveYearStartMonth').value = String(settings.leaveYearStartMonth);
+            document.getElementById('leaveYearStartDay').value = String(settings.leaveYearStartDay);
+            FLAGS.forEach(function(flag) {
+                document.getElementById(flag).checked = Boolean(settings[flag]);
+            });
+            const accrual = settings.accrual;
+            const types = (settings.leaveTypes || []).slice();
+            if (types.indexOf(accrual.leaveType) === -1) types.unshift(accrual.leaveType);
+            const typeSelect = document.getElementById('accrualLeaveType');
+            typeSelect.innerHTML = '';
+            types.forEach(function(name) { typeSelect.add(new Option(name, name)); });
+            typeSelect.value = accrual.leaveType;
+            document.getElementById('accrualFrequency').value = accrual.frequency;
+            document.getElementById('accrualRate').value = accrual.rate ? String(accrual.rate) : '';
+            document.getElementById('accrualCarryOverCap').value = String(accrual.carryOverCap);
+            document.getElementById('accrualMaxBalance').value = accrual.maxBalance === null ? '' : String(accrual.maxBalance);
+            document.getElementById('approvers').value = (settings.approvers || []).join(', ');
+            renderHolidays(settings.holidays || []);
+        }
+
+        function renderHolidays(holidays) {
+            const list = document.getElementById('holidayList');
+            list.innerHTML = '';
+            if (!holidays.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.textContent = 'No public holidays yet. Add the holidays your organisation observes.';
+                list.appendChild(empty);
+                return;
+            }
+            holidays.forEach(function(holiday) {
+                const row = document.createElement('div');
+                row.className = 'holiday-row';
+                const text = document.createElement('span');
+                text.className = 'holiday-text';
+                text.textContent = holiday.date + '  ' + holiday.name + (holiday.repeats ? ' (every year)' : '');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn btn-small btn-danger';
+                button.textContent = 'Remove';
+                button.setAttribute('data-date', holiday.date);
+                button.setAttribute('data-name', holiday.name);
+                button.setAttribute('aria-label', 'Remove ' + holiday.name + ' on ' + holiday.date);
+                row.appendChild(text);
+                row.appendChild(button);
+                list.appendChild(row);
+            });
+        }
+
+        function onHolidayClick(event) {
+            const button = event.target.closest('button[data-date]');
+            if (!button) return;
+            button.disabled = true;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    renderHolidays(result.holidays);
+                    showMessage(result.message, 'success');
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    showMessage(error.message || String(error), 'error');
+                })
+                .removeHoliday(button.getAttribute('data-date'), button.getAttribute('data-name'));
+        }
+
+        function addHoliday() {
+            const button = document.getElementById('addHolidayButton');
+            const holiday = {
+                date: document.getElementById('holidayDate').value,
+                name: document.getElementById('holidayName').value,
+                repeatsAnnually: document.getElementById('holidayRepeats').checked
+            };
+            button.disabled = true;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    renderHolidays(result.holidays);
+                    document.getElementById('holidayName').value = '';
+                    document.getElementById('holidayDate').value = '';
+                    document.getElementById('holidayRepeats').checked = false;
+                    showMessage(result.message, 'success');
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    showMessage(error.message || String(error), 'error');
+                })
+                .addHoliday(holiday);
+        }
+
+        function saveSettings() {
+            const settings = {
+                workingDays: Array.prototype.filter.call(document.querySelectorAll('input[name="workingDay"]'), function(box) {
+                    return box.checked;
+                }).map(function(box) { return Number(box.value); }),
+                leaveYearStartMonth: Number(document.getElementById('leaveYearStartMonth').value),
+                leaveYearStartDay: document.getElementById('leaveYearStartDay').value,
+                accrual: {
+                    leaveType: document.getElementById('accrualLeaveType').value,
+                    frequency: document.getElementById('accrualFrequency').value,
+                    rate: document.getElementById('accrualRate').value,
+                    carryOverCap: document.getElementById('accrualCarryOverCap').value,
+                    maxBalance: document.getElementById('accrualMaxBalance').value
+                },
+                approvers: document.getElementById('approvers').value
+            };
+            FLAGS.forEach(function(flag) {
+                settings[flag] = document.getElementById(flag).checked;
+            });
+            if (!settings.workingDays.length) {
+                showMessage('Choose at least one working day.', 'error');
+                return;
+            }
+            const button = document.getElementById('saveButton');
+            button.disabled = true;
+            button.textContent = 'Saving...';
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    button.textContent = 'Save settings';
+                    google.script.run
+                        .withSuccessHandler(renderSettings)
+                        .withFailureHandler(function(error) { showMessage(error.message || String(error), 'error'); })
+                        .getSettings();
+                    showMessage(result.message, 'success');
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    button.textContent = 'Save settings';
+                    showMessage(error.message || String(error), 'error');
+                })
+                .saveSettings(settings);
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.className = 'message ' + type;
+            message.textContent = text;
+            message.scrollIntoView({ block: 'nearest' });
+        }
+    </script>
+</body>
+</html>

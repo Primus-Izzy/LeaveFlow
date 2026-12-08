@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <?!= include('styles') ?>
+    <style>
+        body {
+            padding: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar h3 {
+            margin: 0 8px;
+            font-size: 18px;
+            color: #117a8b;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .legend {
+            margin-left: auto;
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #5f6368;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .weekday {
+            font-weight: bold;
+            font-size: 12px;
+            color: #5f6368;
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        .day {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            min-height: 78px;
+            padding: 4px;
+            overflow: hidden;
+        }
+
+        .day.blank {
+            background: transparent;
+            border: none;
+        }
+
+        .day.off {
+            background: #f1f3f4;
+        }
+
+        .day.today {
+            border: 2px solid #117a8b;
+        }
+
+        .day-number {
+            font-size: 12px;
+            font-weight: bold;
+            color: #3c4043;
+        }
+
+        .holiday {
+            font-size: 11px;
+            color: #a50e0e;
+            margin-bottom: 2px;
+        }
+
+        .chip {
+            display: block;
+            font-size: 11px;
+            padding: 1px 4px;
+            margin-top: 2px;
+            border-radius: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chip.approved, .swatch.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .chip.pending, .swatch.pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px dashed #c9a227;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 12px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #e8f6f8;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button class="btn btn-small btn-secondary" id="previousButton" onclick="goTo('previous')">◀ Previous</button>
+        <h3 id="monthTitle">Loading...</h3>
+        <button class="btn btn-small btn-secondary" id="nextButton" onclick="goTo('next')">Next ▶</button>
+        <button class="btn btn-small btn-secondary" onclick="goTo('current')">This month</button>
+        <div class="legend">
+            <span><span class="swatch approved"></span>Approved</span>
+            <span><span class="swatch pending"></span>Pending</span>
+            <span><span class="swatch" style="background:#f1f3f4"></span>Not a working day</span>
+        </div>
+    </div>
+
+    <div id="setupPanel" class="section hidden">
+        <p>The LeaveFlow sheets do not exist yet. Choose Extensions &gt; LeaveFlow &gt; Setup Leave System first.</p>
+    </div>
+
+    <div id="calendar" class="calendar"></div>
+
+    <div class="section" style="margin-top: 12px;">
+        <div class="section-title" id="listTitle">Leave this month</div>
+        <div id="absenceList" class="loading">Loading...</div>
+    </div>
+
+    <div class="button-row" style="justify-content: flex-end;">
+        <button class="btn btn-secondary" style="flex: 0 0 120px;" onclick="google.script.host.close()">Close</button>
+    </div>
+
+    <script>
+        const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        let calendarData = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMonth('');
+        });
+
+        function goTo(which) {
+            if (!calendarData || calendarData.setupNeeded) return;
+            loadMonth(calendarData[which]);
+        }
+
+        function loadMonth(month) {
+            document.getElementById('absenceList').className = 'loading';
+            document.getElementById('absenceList').textContent = 'Loading...';
+            google.script.run
+                .withSuccessHandler(renderCalendar)
+                .withFailureHandler(function(error) {
+                    document.getElementById('absenceList').className = 'message error';
+                    document.getElementById('absenceList').textContent = error.message || String(error);
+                })
+                .getTeamCalendar(month);
+        }
+
+        function renderCalendar(data) {
+            calendarData = data;
+            const calendar = document.getElementById('calendar');
+            if (!data || data.setupNeeded) {
+                document.getElementById('setupPanel').classList.remove('hidden');
+                document.getElementById('monthTitle').textContent = 'Team Calendar';
+                document.getElementById('absenceList').className = 'empty-state';
+                document.getElementById('absenceList').textContent = 'No data yet';
+                calendar.innerHTML = '';
+                return;
+            }
+            document.getElementById('setupPanel').classList.add('hidden');
+            document.getElementById('monthTitle').textContent = data.title;
+            document.getElementById('listTitle').textContent = 'Leave in ' + data.title;
+
+            let html = WEEKDAYS.map(function(day) { return '<div class="weekday">' + day + '</div>'; }).join('');
+            const leadingBlanks = (data.days[0].weekday + 6) % 7;
+            for (let i = 0; i < leadingBlanks; i++) html += '<div class="day blank"></div>';
+            data.days.forEach(function(day) {
+                const classes = ['day'];
+                if (!day.workingDay || day.holiday) classes.push('off');
+                if (day.isToday) classes.push('today');
+                html += '<div class="' + classes.join(' ') + '" title="' + escapeHtml(day.date) + '">' +
+                    '<div class="day-number">' + day.day + '</div>' +
+                    (day.holiday ? '<div class="holiday">' + escapeHtml(day.holiday) + '</div>' : '') +
+                    day.absences.map(function(absence) {
+                        const label = absence.name + (absence.halfDay ? ' (½)' : '');
+                        return '<span class="chip ' + (absence.status === 'Approved' ? 'approved' : 'pending') + '" title="' +
+                            escapeHtml(label + ': ' + absence.leaveType + ' (' + absence.status + ')') + '">' + escapeHtml(label) + '</span>';
+                    }).join('') +
+                    '</div>';
+            });
+            calendar.innerHTML = html;
+
+            const list = document.getElementById('absenceList');
+            if (!data.absences.length) {
+                list.className = 'empty-state';
+                list.textContent = 'Nobody has approved or pending leave this month.';
+                return;
+            }
+            list.className = '';
+            list.innerHTML = '<table><thead><tr><th>Employee</th><th>Leave type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead><tbody>' +
+                data.absences.map(function(absence) {
+                    return '<tr><td>' + escapeHtml(absence.employeeName) + '</td><td>' + escapeHtml(absence.leaveType) + '</td><td>' +
+                        escapeHtml(absence.dateText) + '</td><td>' + escapeHtml(absence.daysText) + '</td><td>' + escapeHtml(absence.status) + '</td></tr>';
+                }).join('') + '</tbody></table>';
+        }
+
+        function escapeHtml(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>

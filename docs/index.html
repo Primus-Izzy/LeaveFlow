@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeaveFlow: Leave requests, approvals, balances and a team calendar in Google Sheets</title>
+<meta name="description" content="Request leave with working-day counts, approve it with email notifications, track yearly balances per employee and see who is away on a team calendar, all in your spreadsheet.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(198 65% 42%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">LeaveFlow</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/LeaveFlow">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>LeaveFlow</h1>
+    <p class="lead">Leave requests, approvals, balances and a team calendar in Google Sheets</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/LeaveFlow">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="LeaveFlow sidebar in a spreadsheet"></div>
+</div>
+<section><p>LeaveFlow turns a Google Sheets spreadsheet into a simple leave management system for small teams. One click creates sheets for employees, leave types, requests, public holidays, balances and a team calendar.</p><p>Employees or HR submit requests from the sidebar or a dialog. LeaveFlow counts only working days, skips the holidays you list, supports half days, and shows the balance left before the request is sent. Overlapping requests and requests above the balance are refused with a clear message.</p><p>Approvers (a list you set, or the manager named on the request) approve or reject pending requests in the sidebar with a comment; nobody can decide their own request. The manager is emailed about new requests and the employee about the decision, with the dates, days and remaining balance. Leave types that need no approval, such as sick leave, are approved automatically.</p><p>Balances are calculated from the requests for each leave year: approved leave is taken, pending leave is reserved, and Annual Leave is prorated for people who start during the year. You choose the working week, add your own public holidays and, if you want accrual, set a monthly or yearly rule with a carry-over cap and a maximum balance. A month calendar shows who is away, and a report sheet summarises days taken by employee, month and department.</p><p>LeaveFlow only works with the spreadsheet you open it in. Your data stays in that spreadsheet; the only thing it sends are the notification emails, from your own account.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">One-click setup of employee, leave type, request, holiday, balance and calendar sheets</div><div class="card">Leave requests with a working-day count and balance preview</div><div class="card">Working week of your choice; weekends and your own public holidays (also yearly repeating ones) are never counted; half days count 0.5</div><div class="card">Approve or reject in the sidebar, with comments; only approvers (or the request&#39;s manager) can decide, never the employee</div><div class="card">Email notifications to managers and employees (MailApp)</div><div class="card">Automatic approval for leave types that need none</div><div class="card">Yearly balances per employee and leave type, with proration for new starters</div><div class="card">Optional accrual rule (monthly or yearly) with carry-over cap and maximum balance</div><div class="card">Leave year starting on any month and day</div><div class="card">Month view team calendar of approved and pending leave</div><div class="card">Leave report by employee, month and department</div><div class="card">Setup never overwrites existing data</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Open a spreadsheet and choose Extensions &gt; LeaveFlow &gt; Setup Leave System.</li><li>Replace the example employees in the Employees sheet with your team, including email, manager email and start date.</li><li>Choose Extensions &gt; LeaveFlow &gt; Leave Settings to set your working week, leave year, public holidays, approvers and, if you use one, an accrual rule.</li><li>Choose Extensions &gt; LeaveFlow &gt; Submit Leave Request, pick the employee, leave type and dates, and submit.</li><li>Open Extensions &gt; LeaveFlow &gt; Open LeaveFlow: approvers approve or reject pending requests there, and balances and accrued entitlement are shown.</li><li>Use View Team Calendar to see who is away and Generate Reports for the Leave Report sheet.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>LeaveFlow is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/LeaveFlow#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why LeaveFlow needs it</th></tr></thead><tbody>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the LeaveFlow menu, the sidebar and the request form, team calendar, settings and help dialogs inside Google Sheets.</td></tr>
+<tr><td>Send email as you<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>send_mail</code></td><td>Sends the notification emails about new, approved, rejected and cancelled leave requests from the user&#39;s account to the employee and manager addresses in the Employees sheet. LeaveFlow cannot read any mail.</td></tr>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Creates and updates the LeaveFlow sheets (employees, leave types, requests, holidays, balances, team calendar and report) in the spreadsheet where the add-on is used, and reads them for the sidebar and dialogs. It cannot access any other file.</td></tr>
+<tr><td>See your primary Google Account email address<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>userinfo.<wbr>email</code></td><td>Reads the signed-in user&#39;s email address to record who approved or rejected a request, to check the user is an approver (and not the employee), and to preselect the user&#39;s own employee record.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/LeaveFlow/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+LeaveFlow is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/LeaveFlow/issues">Support</a>
+</div></footer>
+</body>
+</html>

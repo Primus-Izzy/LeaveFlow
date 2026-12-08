@@ -2,833 +2,605 @@
 <html>
 <head>
     <base target="_top">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 16px;
-            background-color: #f8f9fa;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .header h2 {
-            color: #17a2b8;
-            margin: 0;
-            font-size: 20px;
-        }
-
-        .section {
-            background: white;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .section-title {
-            font-weight: bold;
-            color: #17a2b8;
-            margin-bottom: 12px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-        }
-
-        .section-title .icon {
-            margin-right: 8px;
-        }
-
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 4px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .form-group select, .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 13px;
-            box-sizing: border-box;
-        }
-
-        .btn {
-            background: #17a2b8;
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            margin: 4px 2px;
-            width: 100%;
-        }
-
-        .btn:hover {
-            background: #138496;
-        }
-
-        .btn-success {
-            background: #28a745;
-        }
-
-        .btn-success:hover {
-            background: #218838;
-        }
-
-        .btn-danger {
-            background: #dc3545;
-        }
-
-        .btn-danger:hover {
-            background: #c82333;
-        }
-
-        .btn-small {
-            width: auto;
-            padding: 6px 12px;
-            font-size: 12px;
-        }
-
-        .request-item {
-            padding: 12px;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            background: #fafafa;
-        }
-
-        .request-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .request-id {
-            font-weight: bold;
-            color: #17a2b8;
-        }
-
-        .status-badge {
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-approved {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-rejected {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .balance-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 12px;
-            background: #f8f9fa;
-            border-radius: 4px;
-            margin-bottom: 4px;
-        }
-
-        .balance-type {
-            font-weight: bold;
-        }
-
-        .balance-days {
-            color: #17a2b8;
-        }
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 12px;
-            background: #e9ecef;
-            border-radius: 4px;
-        }
-
-        .stat-number {
-            font-size: 18px;
-            font-weight: bold;
-            color: #17a2b8;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: #666;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-        }
-
-        .success {
-            color: #28a745;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .error {
-            color: #dc3545;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-            font-style: italic;
-        }
-
-        .manager-actions {
-            display: flex;
-            gap: 4px;
-            margin-top: 8px;
-        }
-
-        .date-range {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-    </style>
+    <?!= include('styles') ?>
 </head>
 <body>
     <div class="header">
         <h2>🏖️ LeaveFlow</h2>
-        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
-            Employee leave tracking made simple
-        </p>
+        <p>Employee leave tracking made simple</p>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="quick-actions">
-        <button class="btn" onclick="showRequestForm()">Submit Request</button>
-        <button class="btn btn-success" onclick="showTeamCalendar()">Team Calendar</button>
+    <div id="message" class="message hidden" role="status"></div>
+
+    <div id="loadingPanel" class="loading">Loading LeaveFlow...</div>
+
+    <!-- Shown before the LeaveFlow sheets exist -->
+    <div id="setupPanel" class="section hidden">
+        <div class="section-title">Set up LeaveFlow</div>
+        <p>LeaveFlow keeps employees, leave types, requests, balances and the team calendar in sheets of this spreadsheet. Create them to get started.</p>
+        <button class="btn" id="setupButton" onclick="runSetup()">Set up LeaveFlow</button>
     </div>
 
-    <!-- Leave Request Form -->
-    <div class="section" id="requestForm" style="display: none;">
-        <div class="section-title">
-            <span class="icon">📝</span>
-            Submit Leave Request
+    <div id="mainPanel" class="hidden">
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="btn" onclick="showRequestForm()">New request</button>
+            <button class="btn btn-success" onclick="showTeamCalendar()">Team calendar</button>
         </div>
 
-        <div class="form-group">
-            <label for="employeeSelect">Employee:</label>
-            <select id="employeeSelect">
-                <option value="">Loading employees...</option>
-            </select>
+        <!-- Leave Request Form -->
+        <div class="section hidden" id="requestForm">
+            <div class="section-title">
+                <span class="icon">📝</span>
+                Submit Leave Request
+            </div>
+
+            <div class="form-group">
+                <label for="employeeSelect">Employee</label>
+                <select id="employeeSelect"></select>
+            </div>
+
+            <div class="form-group">
+                <label for="leaveTypeSelect">Leave type</label>
+                <select id="leaveTypeSelect"></select>
+            </div>
+
+            <div class="form-group">
+                <label for="startDate">From</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div class="form-group">
+                <label for="endDate">To</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <label class="checkbox-row"><input type="checkbox" id="halfDay"> Half day (0.5 days)</label>
+
+            <div class="form-group">
+                <label for="reason">Reason (optional)</label>
+                <textarea id="reason" rows="2" maxlength="1000" placeholder="Reason for leave..."></textarea>
+            </div>
+
+            <div id="preview" class="preview hidden"></div>
+
+            <div class="button-row">
+                <button class="btn" id="submitButton" onclick="submitRequest()">Submit request</button>
+                <button class="btn btn-secondary" onclick="hideRequestForm()">Close</button>
+            </div>
+            <div id="requestResult"></div>
         </div>
 
-        <div class="form-group">
-            <label for="leaveTypeSelect">Leave Type:</label>
-            <select id="leaveTypeSelect">
-                <option value="">Loading leave types...</option>
-            </select>
+        <!-- Leave balance of one employee -->
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">⚖️</span>
+                Leave Balance
+            </div>
+            <div class="form-group">
+                <select id="balanceEmployeeSelect" class="full-width" aria-label="Employee" onchange="loadUserBalance()"></select>
+            </div>
+            <div id="balanceContainer" class="empty-state">Select an employee to see their balance</div>
         </div>
 
-        <div class="form-group">
-            <label for="startDate">Date Range:</label>
-            <div class="date-range">
-                <input type="date" id="startDate" placeholder="Start Date">
-                <input type="date" id="endDate" placeholder="End Date">
+        <!-- Pending Requests (Manager View) -->
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">⏳</span>
+                Pending Requests
+                <button class="btn btn-small btn-secondary push" onclick="loadData()">Refresh</button>
+            </div>
+            <div id="pendingContainer" class="loading">Loading pending requests...</div>
+        </div>
+
+        <!-- Recent Requests -->
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📋</span>
+                Recent Requests
+            </div>
+            <div id="recentContainer" class="loading">Loading recent requests...</div>
+        </div>
+
+        <!-- Leave rules: working week, holidays and the accrual rule -->
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📆</span>
+                Leave Rules
+            </div>
+            <div id="rulesContainer" class="loading">Loading leave rules...</div>
+            <button class="btn btn-small btn-secondary" onclick="openLeaveSettings()">Open Leave Settings</button>
+
+            <div id="accrualPanel" class="hidden" style="margin-top: 10px;">
+                <div class="form-group">
+                    <label for="accrualEmployeeSelect">Accrued entitlement for</label>
+                    <select id="accrualEmployeeSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label for="accrualAsOf">As of</label>
+                    <input type="date" id="accrualAsOf">
+                </div>
+                <button class="btn btn-small" id="accrualButton" onclick="checkAccrual()">Show accrued entitlement</button>
+                <div id="accrualContainer"></div>
+                <div class="hint" style="margin: 8px 0 4px;">Recalculates Leave Balances with the accrual rule and reports what is carried over and forfeited. No request or employee data is changed.</div>
+                <button class="btn btn-small btn-secondary" id="applyAccrualButton" onclick="applyAccrual()">Apply accrual and carry-over</button>
+                <div id="applyAccrualResult"></div>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="reason">Reason:</label>
-            <textarea id="reason" rows="3" placeholder="Reason for leave..."></textarea>
-        </div>
-
-        <div style="display: flex; gap: 8px;">
-            <button class="btn" onclick="submitRequest()">Submit Request</button>
-            <button class="btn btn-small" onclick="hideRequestForm()">Cancel</button>
-        </div>
-        <div id="requestResult"></div>
-    </div>
-
-    <!-- Current User's Leave Balance -->
-    <div class="section">
-        <div class="section-title">
-            <span class="icon">⚖️</span>
-            My Leave Balance
-            <select id="balanceEmployeeSelect" onchange="loadUserBalance()" style="margin-left: auto; width: auto; font-size: 12px;" aria-label="Select employee">
-                <option value="">Select employee...</option>
-            </select>
-        </div>
-
-        <div id="balanceContainer" class="loading">
-            Select an employee to view balance
-        </div>
-    </div>
-
-    <!-- Leave Rules -->
-    <div class="section">
-        <div class="section-title">
-            <span class="icon">📆</span>
-            Leave Rules
-        </div>
-
-        <div id="rulesContainer" class="loading">
-            Loading leave rules...
-        </div>
-
-        <button class="btn" onclick="openLeaveSettings()">Open Leave Settings</button>
-
-        <div class="form-group">
-            <label for="accrualEmployeeSelect">Accrued entitlement for:</label>
-            <select id="accrualEmployeeSelect">
-                <option value="">Select employee...</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="accrualAsOf">As of date:</label>
-            <input type="date" id="accrualAsOf">
-        </div>
-
-        <button class="btn" onclick="checkAccrual()">Show accrued entitlement</button>
-        <div id="accrualContainer"></div>
-
-        <button class="btn btn-danger" onclick="applyAccrual()">Apply Accrual and Carry-Over</button>
-        <div id="applyAccrualResult"></div>
-    </div>
-
-    <!-- Pending Requests (Manager View) -->
-    <div class="section">
-        <div class="section-title">
-            <span class="icon">⏳</span>
-            Pending Requests
-            <button class="btn btn-small" onclick="loadPendingRequests()" style="margin-left: auto;">Refresh</button>
-        </div>
-
-        <div id="pendingContainer" class="loading">
-            Loading pending requests...
-        </div>
-    </div>
-
-    <!-- Recent Requests -->
-    <div class="section">
-        <div class="section-title">
-            <span class="icon">📋</span>
-            Recent Requests
-        </div>
-
-        <div id="recentContainer" class="loading">
-            Loading recent requests...
-        </div>
-    </div>
-
-    <!-- Leave Statistics -->
-    <div class="section">
-        <div class="section-title">
-            <span class="icon">📊</span>
-            Leave Statistics
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-item">
-                <div class="stat-number" id="totalRequests">0</div>
-                <div class="stat-label">Total Requests</div>
+        <!-- Leave Statistics -->
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📊</span>
+                Leave Statistics
             </div>
-            <div class="stat-item">
-                <div class="stat-number" id="pendingRequests">0</div>
-                <div class="stat-label">Pending</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="approvedRequests">0</div>
-                <div class="stat-label">Approved</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="totalDaysOff">0</div>
-                <div class="stat-label">Days Off</div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalRequests">0</div>
+                    <div class="stat-label">Total requests</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="pendingRequests">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="approvedRequests">0</div>
+                    <div class="stat-label">Approved</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalDaysOff">0</div>
+                    <div class="stat-label" id="daysOffLabel">Days off</div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        let employees = [];
-        let leaveTypes = [];
-        let allRequests = [];
-
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+        let leaveData = null;
+        let previewTimer = null;
+        let previewSequence = 0;
 
         // Initialize the sidebar
         document.addEventListener('DOMContentLoaded', function() {
-            loadEmployees();
-            loadLeaveTypes();
-            loadLeaveRules();
-            loadPendingRequests();
-            loadRecentRequests();
-            updateStatistics();
+            document.getElementById('pendingContainer').addEventListener('click', onRequestListClick);
+            document.getElementById('recentContainer').addEventListener('click', onRequestListClick);
+            ['employeeSelect', 'leaveTypeSelect', 'startDate', 'endDate', 'halfDay'].forEach(function(id) {
+                document.getElementById(id).addEventListener('change', onFormChange);
+            });
+            loadData();
         });
 
-        // Load employees
-        function loadEmployees() {
+        function loadData() {
+            google.script.run
+                .withSuccessHandler(renderData)
+                .withFailureHandler(function(error) {
+                    document.getElementById('loadingPanel').classList.add('hidden');
+                    showError(error);
+                })
+                .getLeaveData();
+        }
+
+        function renderData(data) {
+            leaveData = data;
+            document.getElementById('loadingPanel').classList.add('hidden');
+            if (!data || data.setupNeeded) {
+                document.getElementById('setupPanel').classList.remove('hidden');
+                document.getElementById('mainPanel').classList.add('hidden');
+                return;
+            }
+            document.getElementById('setupPanel').classList.add('hidden');
+            document.getElementById('mainPanel').classList.remove('hidden');
+            populateEmployeeSelects();
+            populateLeaveTypeSelect();
+            displayRules(data.rules);
+            displayPendingRequests(data.pending);
+            displayRecentRequests(data.recent);
+            updateStatistics(data.stats, data.leaveYear);
+            loadUserBalance();
+        }
+
+        function runSetup() {
+            const button = document.getElementById('setupButton');
+            button.disabled = true;
+            button.textContent = 'Setting up...';
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        employees = result.employees;
-                        populateEmployeeSelects();
-                    } else {
-                        console.error('Failed to load employees:', result.error);
-                    }
+                    button.disabled = false;
+                    button.textContent = 'Set up LeaveFlow';
+                    showMessage(result.message, 'success');
+                    loadData();
                 })
-                .withFailureHandler(console.error)
-                .getEmployees();
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    button.textContent = 'Set up LeaveFlow';
+                    showError(error);
+                })
+                .setupFromSidebar();
         }
 
         function populateEmployeeSelects() {
-            const selects = ['employeeSelect', 'balanceEmployeeSelect', 'accrualEmployeeSelect'];
-
-            selects.forEach(selectId => {
+            ['employeeSelect', 'balanceEmployeeSelect', 'accrualEmployeeSelect'].forEach(function(selectId) {
                 const select = document.getElementById(selectId);
-                select.innerHTML = '<option value="">Select employee...</option>';
-
-                employees.forEach(employee => {
-                    const name = `${employee['First Name']} ${employee['Last Name']}`;
-                    const option = new Option(name, employee['Employee ID']);
-                    select.add(option);
+                const previous = select.value || leaveData.currentEmployeeId;
+                select.innerHTML = '';
+                select.add(new Option(leaveData.employees.length ? 'Select employee...' : 'No active employees in the Employees sheet', ''));
+                leaveData.employees.forEach(function(employee) {
+                    select.add(new Option(employee.name + (employee.department ? ' (' + employee.department + ')' : ''), employee.id));
                 });
+                if (leaveData.employees.some(function(employee) { return employee.id === previous; })) {
+                    select.value = previous;
+                }
             });
-        }
-
-        // Load leave types
-        function loadLeaveTypes() {
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        leaveTypes = result.leaveTypes;
-                        populateLeaveTypeSelect();
-                    } else {
-                        console.error('Failed to load leave types:', result.error);
-                    }
-                })
-                .withFailureHandler(console.error)
-                .getLeaveTypes();
         }
 
         function populateLeaveTypeSelect() {
             const select = document.getElementById('leaveTypeSelect');
-            select.innerHTML = '<option value="">Select leave type...</option>';
-
-            leaveTypes.forEach(leaveType => {
-                const option = new Option(leaveType['Leave Type'], leaveType['Leave Type']);
-                select.add(option);
+            const previous = select.value;
+            select.innerHTML = '';
+            select.add(new Option(leaveData.leaveTypes.length ? 'Select leave type...' : 'No active leave types', ''));
+            leaveData.leaveTypes.forEach(function(leaveType) {
+                select.add(new Option(leaveType.name + (leaveType.requiresApproval ? '' : ' (no approval needed)'), leaveType.name));
             });
+            if (leaveData.leaveTypes.some(function(leaveType) { return leaveType.name === previous; })) {
+                select.value = previous;
+            }
         }
 
         // Show/hide request form
         function showRequestForm() {
-            document.getElementById('requestForm').style.display = 'block';
+            document.getElementById('requestForm').classList.remove('hidden');
+            document.getElementById('requestResult').innerHTML = '';
             setDefaultDates();
+            onFormChange();
+            document.getElementById('requestForm').scrollIntoView({ block: 'nearest' });
         }
 
         function hideRequestForm() {
-            document.getElementById('requestForm').style.display = 'none';
+            document.getElementById('requestForm').classList.add('hidden');
             clearRequestForm();
         }
 
         function setDefaultDates() {
-            const today = new Date();
-            const tomorrow = new Date(today);
-            tomorrow.setDate(today.getDate() + 1);
-
-            document.getElementById('startDate').value = today.toISOString().split('T')[0];
-            document.getElementById('endDate').value = tomorrow.toISOString().split('T')[0];
+            const start = document.getElementById('startDate');
+            const end = document.getElementById('endDate');
+            if (!start.value && leaveData) start.value = leaveData.defaultDate;
+            if (!end.value) end.value = start.value;
         }
 
         function clearRequestForm() {
-            document.getElementById('employeeSelect').value = '';
             document.getElementById('leaveTypeSelect').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('endDate').disabled = false;
+            document.getElementById('halfDay').checked = false;
             document.getElementById('reason').value = '';
-            document.getElementById('requestResult').innerHTML = '';
+            document.getElementById('preview').classList.add('hidden');
         }
 
-        // Submit leave request
-        function submitRequest() {
-            const requestData = {
+        function readForm() {
+            return {
                 employeeId: document.getElementById('employeeSelect').value,
                 leaveType: document.getElementById('leaveTypeSelect').value,
                 startDate: document.getElementById('startDate').value,
                 endDate: document.getElementById('endDate').value,
+                halfDay: document.getElementById('halfDay').checked,
                 reason: document.getElementById('reason').value
             };
+        }
 
+        function onFormChange() {
+            const start = document.getElementById('startDate');
+            const end = document.getElementById('endDate');
+            const halfDay = document.getElementById('halfDay').checked;
+            if (halfDay) end.value = start.value;
+            else if (start.value && (!end.value || end.value < start.value)) end.value = start.value;
+            end.disabled = halfDay;
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(updatePreview, 250);
+        }
+
+        // Shows the working days and the balance left, as calculated by the server.
+        function updatePreview() {
+            const preview = document.getElementById('preview');
+            const requestData = readForm();
             if (!requestData.employeeId || !requestData.leaveType || !requestData.startDate || !requestData.endDate) {
-                showError('Please fill in all required fields');
+                preview.classList.add('hidden');
                 return;
             }
-
-            document.getElementById('requestResult').innerHTML = '<div class="loading">Submitting request...</div>';
-
+            const sequence = ++previewSequence;
+            preview.className = 'preview';
+            preview.textContent = 'Checking dates...';
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('requestResult', result.message);
-                        hideRequestForm();
-                        loadPendingRequests();
-                        loadRecentRequests();
-                        updateStatistics();
-                    } else {
-                        showError(result.error);
-                    }
+                    if (sequence !== previewSequence) return;
+                    preview.className = 'preview';
+                    preview.innerHTML = '<strong>' + escapeHtml(result.daysText) + '</strong><br>' + escapeHtml(result.balanceText) +
+                        (result.warning ? '<br>⚠️ ' + escapeHtml(result.warning) : '') +
+                        (result.requiresApproval ? '' : '<br>This leave type is approved automatically.');
                 })
-                .withFailureHandler(showError)
+                .withFailureHandler(function(error) {
+                    if (sequence !== previewSequence) return;
+                    preview.className = 'preview error';
+                    preview.textContent = error.message || String(error);
+                })
+                .previewLeaveRequest(requestData);
+        }
+
+        // Submit leave request
+        function submitRequest() {
+            const requestData = readForm();
+            const result = document.getElementById('requestResult');
+            if (!requestData.employeeId || !requestData.leaveType || !requestData.startDate || !requestData.endDate) {
+                result.innerHTML = '<div class="message error">Please choose an employee, a leave type and the dates.</div>';
+                return;
+            }
+            const button = document.getElementById('submitButton');
+            button.disabled = true;
+            result.innerHTML = '<div class="loading">Submitting request...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    button.disabled = false;
+                    result.innerHTML = '';
+                    hideRequestForm();
+                    showMessage(response.message, 'success');
+                    loadData();
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    result.innerHTML = '<div class="message error">' + escapeHtml(error.message || String(error)) + '</div>';
+                })
                 .submitLeaveRequest(requestData);
         }
 
-        // Load user balance
+        // Load the balance of the selected employee
         function loadUserBalance() {
             const employeeId = document.getElementById('balanceEmployeeSelect').value;
+            const container = document.getElementById('balanceContainer');
             if (!employeeId) {
-                document.getElementById('balanceContainer').innerHTML = '<div class="empty-state">Select an employee to view balance</div>';
+                container.className = 'empty-state';
+                container.textContent = 'Select an employee to see their balance';
                 return;
             }
-
-            document.getElementById('balanceContainer').innerHTML = '<div class="loading">Loading balance...</div>';
+            container.className = 'loading';
+            container.textContent = 'Loading balance...';
 
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayBalance(result.balances);
-                    } else {
-                        showError(result.error);
-                    }
+                .withSuccessHandler(displayBalance)
+                .withFailureHandler(function(error) {
+                    container.className = 'message error';
+                    container.textContent = error.message || String(error);
                 })
-                .withFailureHandler(showError)
                 .getLeaveBalances(employeeId);
         }
 
-        function displayBalance(balances) {
+        function displayBalance(result) {
             const container = document.getElementById('balanceContainer');
-
-            if (balances.length === 0) {
-                container.innerHTML = '<div class="empty-state">No leave balance data found</div>';
-                return;
-            }
-
-            let html = '';
-            balances.forEach(balance => {
-                html += `
-                    <div class="balance-item">
-                        <span class="balance-type">${escapeHtml(balance['Leave Type'])}</span>
-                        <span class="balance-days">${escapeHtml(balance.Available)}/${escapeHtml(balance.Entitlement)} days</span>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        // Leave rules: working week, public holidays and the accrual rule
-        function loadLeaveRules() {
-            document.getElementById('accrualAsOf').value = new Date().toISOString().split('T')[0];
-
-            google.script.run
-                .withSuccessHandler(displayLeaveRules)
-                .withFailureHandler(function(error) {
-                    const container = document.getElementById('rulesContainer');
-                    container.className = '';
-                    container.innerHTML = '<div class="error">' + escapeHtml('Failed to load leave rules: ' + error) + '</div>';
-                })
-                .getLeaveSettings();
-        }
-
-        function displayLeaveRules(settings) {
-            const container = document.getElementById('rulesContainer');
             container.className = '';
-
-            const week = settings.workingWeek || {};
-            const policy = settings.policy || {};
-            const holidayCount = (settings.holidays || []).length;
-
-            let accrualLine = escapeHtml(settings.policyMessage || 'No accrual rule saved yet');
-            if (settings.policyConfigured) {
-                accrualLine = escapeHtml(policy.rate) + ' day(s) per ' +
-                    escapeHtml(policy.frequency === 'annual' ? 'leave year' : 'month');
+            if (!result.balances.length) {
+                container.className = 'empty-state';
+                container.textContent = 'No active leave types';
+                return;
             }
-
-            let html = `
-                <div class="balance-item">
-                    <span class="balance-type">Working week</span>
-                    <span class="balance-days">${escapeHtml(week.label)}</span>
-                </div>
-                <div class="balance-item">
-                    <span class="balance-type">Public holidays</span>
-                    <span class="balance-days">${escapeHtml(holidayCount)}</span>
-                </div>
-                <div class="balance-item">
-                    <span class="balance-type">Accrual</span>
-                    <span class="balance-days">${accrualLine}</span>
-                </div>
-            `;
-
-            if (!week.configured) {
-                html += '<div class="empty-state">Using the Monday-Friday default. Set your own working week in Leave Settings.</div>';
-            }
-            if (holidayCount === 0) {
-                html += '<div class="empty-state">The holiday list starts empty. Add the holidays your organisation observes.</div>';
-            }
-
+            let html = '<div class="hint" style="margin-bottom: 6px;">Leave year ' + escapeHtml(result.leaveYear) + ' (' + escapeHtml(result.rangeText) + ')</div>';
+            result.balances.forEach(function(balance) {
+                const left = balance.available === null
+                    ? balance.taken + ' taken (no limit)'
+                    : balance.available + ' of ' + balance.entitlement + ' left';
+                const pending = balance.pending ? '<br><small>' + balance.pending + ' pending</small>' : '';
+                html += '<div class="balance-item"><span class="balance-type">' + escapeHtml(balance.leaveType) + '</span>' +
+                    '<span class="balance-days">' + escapeHtml(left) + pending + '</span></div>';
+            });
             container.innerHTML = html;
         }
 
-        function openLeaveSettings() {
-            google.script.run.showLeaveSettings();
-        }
-
-        function checkAccrual() {
-            const employeeId = document.getElementById('accrualEmployeeSelect').value;
-            const asOf = document.getElementById('accrualAsOf').value;
-            const container = document.getElementById('accrualContainer');
-
-            if (!employeeId) {
-                container.innerHTML = '<div class="error">Select an employee first.</div>';
-                return;
+        function requestCard(request, options) {
+            const statusClass = 'status-' + String(request.status).toLowerCase().replace(/[^a-z]/g, '');
+            let html = '<div class="request-item" data-id="' + escapeHtml(request.id) + '">' +
+                '<div class="request-header"><span class="request-id">' + escapeHtml(request.id) + '</span>' +
+                '<span class="status-badge ' + statusClass + '">' + escapeHtml(request.status) + '</span></div>' +
+                '<div><strong>' + escapeHtml(request.employeeName) + '</strong></div>' +
+                '<div class="request-detail">' + escapeHtml(request.leaveType) + ': ' + escapeHtml(request.dateText) + '</div>' +
+                '<div class="request-detail"><small>' + escapeHtml(request.daysText) + '</small></div>';
+            if (request.reason) html += '<div class="request-detail"><small>Reason: ' + escapeHtml(request.reason) + '</small></div>';
+            if (options.showComments && request.comments) html += '<div class="request-detail"><small>Comments: ' + escapeHtml(request.comments) + '</small></div>';
+            if (options.decide && request.decideNote) {
+                html += '<div class="request-detail"><small>' + escapeHtml(request.decideNote) + '</small></div>';
             }
-
-            container.innerHTML = '<div class="loading">Calculating...</div>';
-
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (!result.success) {
-                        container.innerHTML = '<div class="error">' + escapeHtml(result.error) + '</div>';
-                        return;
-                    }
-                    container.innerHTML = `
-                        <div class="request-item">
-                            <div><strong>${escapeHtml(result.employeeName)}</strong></div>
-                            <div>Accrued: ${escapeHtml(result.accruedDays)} day(s) of ${escapeHtml(result.leaveType)}</div>
-                            <div>Taken: ${escapeHtml(result.takenDays)} day(s)</div>
-                            <div>Remaining: ${escapeHtml(result.remainingDays)} day(s)</div>
-                            <div><small>Leave year ${escapeHtml(result.leaveYearStart)} to ${escapeHtml(result.leaveYearEnd)}</small></div>
-                            <div><small>${escapeHtml(result.basis)}</small></div>
-                        </div>
-                    `;
-                })
-                .withFailureHandler(function(error) {
-                    container.innerHTML = '<div class="error">' + escapeHtml('Error: ' + error) + '</div>';
-                })
-                .calculateAccruedEntitlement(employeeId, asOf);
-        }
-
-        function applyAccrual() {
-            const container = document.getElementById('applyAccrualResult');
-            container.innerHTML = '<div class="loading">Waiting for your confirmation...</div>';
-
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    container.innerHTML = '<div class="' + (result.success ? 'success' : 'error') + '">' +
-                        escapeHtml(result.success ? result.message : result.error) + '</div>';
-                    if (result.success) {
-                        loadUserBalance();
-                        loadLeaveRules();
-                    }
-                })
-                .withFailureHandler(function(error) {
-                    container.innerHTML = '<div class="error">' + escapeHtml('Error: ' + error) + '</div>';
-                })
-                .applyAccrualAndCarryOver();
-        }
-
-        // Load pending requests
-        function loadPendingRequests() {
-            document.getElementById('pendingContainer').innerHTML = '<div class="loading">Loading pending requests...</div>';
-
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayPendingRequests(result.requests);
-                    } else {
-                        console.error('Failed to load pending requests:', result.error);
-                    }
-                })
-                .withFailureHandler(console.error)
-                .getLeaveRequests('Pending');
+            if (options.decide && request.canDecide) {
+                html += '<div class="decision"><input type="text" class="decision-comment" maxlength="1000" placeholder="Comment (required to reject)" aria-label="Comment">' +
+                    '<div class="button-row">' +
+                    '<button class="btn btn-small btn-success" data-action="approve">Approve</button>' +
+                    '<button class="btn btn-small btn-danger" data-action="reject">Reject</button></div></div>';
+            }
+            if (options.cancel && request.canCancel) {
+                html += '<div class="decision"><button class="btn btn-small btn-secondary" data-action="ask-cancel">Cancel request</button>' +
+                    '<div class="confirm-cancel hidden"><div class="hint">Cancel this request? The days go back to the balance.</div>' +
+                    '<div class="button-row"><button class="btn btn-small btn-danger" data-action="confirm-cancel">Yes, cancel it</button>' +
+                    '<button class="btn btn-small btn-secondary" data-action="keep">Keep</button></div></div></div>';
+            }
+            return html + '</div>';
         }
 
         function displayPendingRequests(requests) {
             const container = document.getElementById('pendingContainer');
-
-            if (requests.length === 0) {
+            container.className = '';
+            if (!requests.length) {
                 container.innerHTML = '<div class="empty-state">No pending requests</div>';
                 return;
             }
-
-            let html = '';
-            requests.forEach(request => {
-                html += `
-                    <div class="request-item">
-                        <div class="request-header">
-                            <span class="request-id">${escapeHtml(request['Request ID'])}</span>
-                            <span class="status-badge status-pending">${escapeHtml(request.Status)}</span>
-                        </div>
-                        <div><strong>${escapeHtml(request['Employee Name'])}</strong></div>
-                        <div>${escapeHtml(request['Leave Type'])}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
-                        <div><small>${escapeHtml(request["Days Requested"])} working day(s)</small></div>
-                        <div class="manager-actions">
-                            <button class="btn btn-small btn-success" data-request-id="${escapeHtml(request['Request ID'])}" onclick="approveRequest(this.dataset.requestId)">Approve</button>
-                            <button class="btn btn-small btn-danger" data-request-id="${escapeHtml(request['Request ID'])}" onclick="rejectRequest(this.dataset.requestId)">Reject</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        // Load recent requests
-        function loadRecentRequests() {
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        allRequests = result.requests;
-                        displayRecentRequests(result.requests);
-                        updateStatistics();
-                    } else {
-                        console.error('Failed to load requests:', result.error);
-                    }
-                })
-                .withFailureHandler(console.error)
-                .getLeaveRequests();
+            container.innerHTML = requests.map(function(request) {
+                return requestCard(request, { decide: true });
+            }).join('');
         }
 
         function displayRecentRequests(requests) {
             const container = document.getElementById('recentContainer');
-
-            if (requests.length === 0) {
-                container.innerHTML = '<div class="empty-state">No requests found</div>';
+            container.className = '';
+            if (!requests.length) {
+                container.innerHTML = '<div class="empty-state">No requests yet</div>';
                 return;
             }
-
-            let html = '';
-            requests.slice(0, 10).forEach(request => {
-                const statusClass = `status-${escapeHtml(String(request.Status || '').toLowerCase())}`;
-                html += `
-                    <div class="request-item">
-                        <div class="request-header">
-                            <span class="request-id">${escapeHtml(request['Request ID'])}</span>
-                            <span class="status-badge ${statusClass}">${escapeHtml(request.Status)}</span>
-                        </div>
-                        <div><strong>${escapeHtml(request['Employee Name'])}</strong></div>
-                        <div>${escapeHtml(request['Leave Type'])}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
-                        <div><small>${escapeHtml(request["Days Requested"])} working day(s)</small></div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
+            container.innerHTML = requests.map(function(request) {
+                return requestCard(request, { cancel: true, showComments: true });
+            }).join('');
         }
 
-        // Approve/reject requests
-        function approveRequest(requestId) {
-            const comments = prompt('Comments (optional):') || '';
-            updateRequestStatus(requestId, 'Approved', comments);
-        }
-
-        function rejectRequest(requestId) {
-            const comments = prompt('Reason for rejection:');
-            if (comments) {
-                updateRequestStatus(requestId, 'Rejected', comments);
+        // Approve, reject and cancel buttons in the request lists
+        function onRequestListClick(event) {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const item = button.closest('.request-item');
+            const requestId = item.getAttribute('data-id');
+            const action = button.getAttribute('data-action');
+            if (action === 'approve' || action === 'reject') {
+                const comment = item.querySelector('.decision-comment').value.trim();
+                if (action === 'reject' && !comment) {
+                    showMessage('Enter a reason in the comment box to reject ' + requestId + '.', 'error');
+                    item.querySelector('.decision-comment').focus();
+                    return;
+                }
+                decideRequest(requestId, action === 'approve' ? 'Approved' : 'Rejected', comment, item);
+            } else if (action === 'ask-cancel' || action === 'keep') {
+                item.querySelector('.confirm-cancel').classList.toggle('hidden', action === 'keep');
+                item.querySelector('[data-action="ask-cancel"]').classList.toggle('hidden', action === 'ask-cancel');
+            } else if (action === 'confirm-cancel') {
+                cancelRequest(requestId, item);
             }
         }
 
-        function updateRequestStatus(requestId, status, comments) {
+        function setItemBusy(item, busy) {
+            item.querySelectorAll('button').forEach(function(button) { button.disabled = busy; });
+        }
+
+        function decideRequest(requestId, status, comment, item) {
+            setItemBusy(item, true);
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('pendingContainer', result.message);
-                        loadPendingRequests();
-                        loadRecentRequests();
-                    } else {
-                        showError(result.error);
-                    }
+                    showMessage(result.message, 'success');
+                    loadData();
                 })
-                .withFailureHandler(showError)
-                .updateRequestStatus(requestId, status, comments);
+                .withFailureHandler(function(error) {
+                    setItemBusy(item, false);
+                    showError(error);
+                })
+                .updateRequestStatus(requestId, status, comment);
+        }
+
+        function cancelRequest(requestId, item) {
+            setItemBusy(item, true);
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    showMessage(result.message, 'success');
+                    loadData();
+                })
+                .withFailureHandler(function(error) {
+                    setItemBusy(item, false);
+                    showError(error);
+                })
+                .cancelLeaveRequest(requestId);
         }
 
         // Update statistics
-        function updateStatistics() {
-            if (allRequests.length === 0) return;
+        function updateStatistics(stats, leaveYear) {
+            document.getElementById('totalRequests').textContent = stats.total;
+            document.getElementById('pendingRequests').textContent = stats.pending;
+            document.getElementById('approvedRequests').textContent = stats.approved;
+            document.getElementById('totalDaysOff').textContent = stats.daysOff;
+            document.getElementById('daysOffLabel').textContent = 'Days off in ' + leaveYear.label;
+        }
 
-            const pending = allRequests.filter(r => r.Status === 'Pending').length;
-            const approved = allRequests.filter(r => r.Status === 'Approved').length;
-            const totalDays = allRequests
-                .filter(r => r.Status === 'Approved')
-                .reduce((sum, r) => sum + (r['Days Requested'] || 0), 0);
+        // Leave rules: working week, holidays and the accrual rule
+        function displayRules(rules) {
+            const container = document.getElementById('rulesContainer');
+            container.className = '';
+            container.innerHTML =
+                '<div class="balance-item"><span class="balance-type">Working week</span><span class="balance-days">' + escapeHtml(rules.workingWeek) + '</span></div>' +
+                '<div class="balance-item"><span class="balance-type">Public holidays</span><span class="balance-days">' + escapeHtml(rules.holidayCount) + '</span></div>' +
+                '<div class="balance-item"><span class="balance-type">Accrual</span><span class="balance-days">' + escapeHtml(rules.accrualConfigured ? rules.accrual : 'Not configured') + '</span></div>' +
+                (rules.holidayCount ? '' : '<div class="empty-state">The holiday list starts empty. Add the holidays your organisation observes in Leave Settings.</div>');
+            document.getElementById('accrualPanel').classList.toggle('hidden', !rules.accrualConfigured);
+            const asOf = document.getElementById('accrualAsOf');
+            if (!asOf.value) asOf.value = leaveData.today;
+        }
 
-            document.getElementById('totalRequests').textContent = allRequests.length;
-            document.getElementById('pendingRequests').textContent = pending;
-            document.getElementById('approvedRequests').textContent = approved;
-            document.getElementById('totalDaysOff').textContent = totalDays;
+        function openLeaveSettings() {
+            google.script.run
+                .withFailureHandler(showError)
+                .showLeaveSettings();
+        }
+
+        function checkAccrual() {
+            const employeeId = document.getElementById('accrualEmployeeSelect').value;
+            const container = document.getElementById('accrualContainer');
+            if (!employeeId) {
+                container.innerHTML = '<div class="message error">Select an employee first.</div>';
+                return;
+            }
+            container.innerHTML = '<div class="loading">Calculating...</div>';
+            document.getElementById('accrualButton').disabled = true;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    document.getElementById('accrualButton').disabled = false;
+                    container.innerHTML = '<div class="request-item">' +
+                        '<div><strong>' + escapeHtml(result.employeeName) + '</strong></div>' +
+                        '<div>Accrued: ' + escapeHtml(result.accruedDays) + ' day(s) of ' + escapeHtml(result.leaveType) + '</div>' +
+                        (result.carriedOverDays ? '<div>Carried over: ' + escapeHtml(result.carriedOverDays) + ' day(s)</div>' : '') +
+                        '<div>Taken: ' + escapeHtml(result.takenDays) + ' day(s)' + (result.pendingDays ? ', pending ' + escapeHtml(result.pendingDays) : '') + '</div>' +
+                        '<div>Remaining: ' + escapeHtml(result.remainingDays) + ' day(s)</div>' +
+                        '<div><small>Leave year ' + escapeHtml(result.leaveYearStart) + ' to ' + escapeHtml(result.leaveYearEnd) + '</small></div>' +
+                        '<div><small>' + escapeHtml(result.basis) + '</small></div></div>';
+                })
+                .withFailureHandler(function(error) {
+                    document.getElementById('accrualButton').disabled = false;
+                    container.innerHTML = '<div class="message error">' + escapeHtml(error.message || String(error)) + '</div>';
+                })
+                .calculateAccruedEntitlement(employeeId, document.getElementById('accrualAsOf').value);
+        }
+
+        function applyAccrual() {
+            const container = document.getElementById('applyAccrualResult');
+            container.innerHTML = '<div class="loading">Calculating...</div>';
+            document.getElementById('applyAccrualButton').disabled = true;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    document.getElementById('applyAccrualButton').disabled = false;
+                    container.innerHTML = '<div class="message success">' + escapeHtml(result.message) + '</div>';
+                    loadUserBalance();
+                })
+                .withFailureHandler(function(error) {
+                    document.getElementById('applyAccrualButton').disabled = false;
+                    container.innerHTML = '<div class="message error">' + escapeHtml(error.message || String(error)) + '</div>';
+                })
+                .applyAccrualAndCarryOver();
         }
 
         // Show team calendar
         function showTeamCalendar() {
-            google.script.run.showTeamCalendar();
+            google.script.run
+                .withFailureHandler(showError)
+                .showTeamCalendar();
         }
 
         // Utility functions
-        function formatDate(date) {
-            if (!date) return '';
-            const d = new Date(date);
-            return d.toLocaleDateString();
+        function escapeHtml(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function showSuccess(elementId, message) {
-            const element = document.getElementById(elementId);
-            const successDiv = document.createElement('div');
-            successDiv.className = 'success';
-            successDiv.textContent = message;
-            element.appendChild(successDiv);
-            setTimeout(() => successDiv.remove(), 3000);
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.className = 'message ' + (type || 'info');
+            message.textContent = text;
+            message.scrollIntoView({ block: 'nearest' });
         }
 
         function showError(error) {
-            const message = error.message || error.toString();
-            console.error('Error:', error);
-            alert('Error: ' + message);
+            showMessage(error && error.message ? error.message : String(error), 'error');
         }
     </script>
 </body>
