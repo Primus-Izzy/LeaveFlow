@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f8f9fa;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h2 {
+            color: #17a2b8;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #17a2b8;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title .icon {
+            margin-right: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 4px 2px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #138496;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .request-item {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: #fafafa;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .request-id {
+            font-weight: bold;
+            color: #17a2b8;
+        }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .balance-type {
+            font-weight: bold;
+        }
+
+        .balance-days {
+            color: #17a2b8;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #17a2b8;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .success {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .manager-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🏖️ LeaveFlow</h2>
+        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
+            Employee leave tracking made simple
+        </p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <button class="btn" onclick="showRequestForm()">Submit Request</button>
+        <button class="btn btn-success" onclick="showTeamCalendar()">Team Calendar</button>
+    </div>
+
+    <!-- Leave Request Form -->
+    <div class="section" id="requestForm" style="display: none;">
+        <div class="section-title">
+            <span class="icon">📝</span>
+            Submit Leave Request
+        </div>
+
+        <div class="form-group">
+            <label>Employee:</label>
+            <select id="employeeSelect">
+                <option value="">Loading employees...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Leave Type:</label>
+            <select id="leaveTypeSelect">
+                <option value="">Loading leave types...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Date Range:</label>
+            <div class="date-range">
+                <input type="date" id="startDate" placeholder="Start Date">
+                <input type="date" id="endDate" placeholder="End Date">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Reason:</label>
+            <textarea id="reason" rows="3" placeholder="Reason for leave..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+            <button class="btn" onclick="submitRequest()">Submit Request</button>
+            <button class="btn btn-small" onclick="hideRequestForm()">Cancel</button>
+        </div>
+        <div id="requestResult"></div>
+    </div>
+
+    <!-- Current User's Leave Balance -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">⚖️</span>
+            My Leave Balance
+            <select id="balanceEmployeeSelect" onchange="loadUserBalance()" style="margin-left: auto; width: auto; font-size: 12px;">
+                <option value="">Select employee...</option>
+            </select>
+        </div>
+
+        <div id="balanceContainer" class="loading">
+            Select an employee to view balance
+        </div>
+    </div>
+
+    <!-- Pending Requests (Manager View) -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">⏳</span>
+            Pending Requests
+            <button class="btn btn-small" onclick="loadPendingRequests()" style="margin-left: auto;">Refresh</button>
+        </div>
+
+        <div id="pendingContainer" class="loading">
+            Loading pending requests...
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">📋</span>
+            Recent Requests
+        </div>
+
+        <div id="recentContainer" class="loading">
+            Loading recent requests...
+        </div>
+    </div>
+
+    <!-- Leave Statistics -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">📊</span>
+            Leave Statistics
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" id="totalRequests">0</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="pendingRequests">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="approvedRequests">0</div>
+                <div class="stat-label">Approved</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalDaysOff">0</div>
+                <div class="stat-label">Days Off</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let employees = [];
+        let leaveTypes = [];
+        let allRequests = [];
+
+        // Initialize the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEmployees();
+            loadLeaveTypes();
+            loadPendingRequests();
+            loadRecentRequests();
+            updateStatistics();
+        });
+
+        // Load employees
+        function loadEmployees() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        employees = result.employees;
+                        populateEmployeeSelects();
+                    } else {
+                        console.error('Failed to load employees:', result.error);
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getEmployees();
+        }
+
+        function populateEmployeeSelects() {
+            const selects = ['employeeSelect', 'balanceEmployeeSelect'];
+
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select employee...</option>';
+
+                employees.forEach(employee => {
+                    const name = `${employee['First Name']} ${employee['Last Name']}`;
+                    const option = new Option(name, employee['Employee ID']);
+                    select.add(option);
+                });
+            });
+        }
+
+        // Load leave types
+        function loadLeaveTypes() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        leaveTypes = result.leaveTypes;
+                        populateLeaveTypeSelect();
+                    } else {
+                        console.error('Failed to load leave types:', result.error);
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getLeaveTypes();
+        }
+
+        function populateLeaveTypeSelect() {
+            const select = document.getElementById('leaveTypeSelect');
+            select.innerHTML = '<option value="">Select leave type...</option>';
+
+            leaveTypes.forEach(leaveType => {
+                const option = new Option(leaveType['Leave Type'], leaveType['Leave Type']);
+                select.add(option);
+            });
+        }
+
+        // Show/hide request form
+        function showRequestForm() {
+            document.getElementById('requestForm').style.display = 'block';
+            setDefaultDates();
+        }
+
+        function hideRequestForm() {
+            document.getElementById('requestForm').style.display = 'none';
+            clearRequestForm();
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            document.getElementById('startDate').value = today.toISOString().split('T')[0];
+            document.getElementById('endDate').value = tomorrow.toISOString().split('T')[0];
+        }
+
+        function clearRequestForm() {
+            document.getElementById('employeeSelect').value = '';
+            document.getElementById('leaveTypeSelect').value = '';
+            document.getElementById('reason').value = '';
+            document.getElementById('requestResult').innerHTML = '';
+        }
+
+        // Submit leave request
+        function submitRequest() {
+            const requestData = {
+                employeeId: document.getElementById('employeeSelect').value,
+                leaveType: document.getElementById('leaveTypeSelect').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                reason: document.getElementById('reason').value
+            };
+
+            if (!requestData.employeeId || !requestData.leaveType || !requestData.startDate || !requestData.endDate) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            document.getElementById('requestResult').innerHTML = '<div class="loading">Submitting request...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('requestResult', result.message);
+                        hideRequestForm();
+                        loadPendingRequests();
+                        loadRecentRequests();
+                        updateStatistics();
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .submitLeaveRequest(requestData);
+        }
+
+        // Load user balance
+        function loadUserBalance() {
+            const employeeId = document.getElementById('balanceEmployeeSelect').value;
+            if (!employeeId) {
+                document.getElementById('balanceContainer').innerHTML = '<div class="empty-state">Select an employee to view balance</div>';
+                return;
+            }
+
+            document.getElementById('balanceContainer').innerHTML = '<div class="loading">Loading balance...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayBalance(result.balances);
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .getLeaveBalances(employeeId);
+        }
+
+        function displayBalance(balances) {
+            const container = document.getElementById('balanceContainer');
+
+            if (balances.length === 0) {
+                container.innerHTML = '<div class="empty-state">No leave balance data found</div>';
+                return;
+            }
+
+            let html = '';
+            balances.forEach(balance => {
+                html += `
+                    <div class="balance-item">
+                        <span class="balance-type">${balance['Leave Type']}</span>
+                        <span class="balance-days">${balance.Available}/${balance.Entitlement} days</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Load pending requests
+        function loadPendingRequests() {
+            document.getElementById('pendingContainer').innerHTML = '<div class="loading">Loading pending requests...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayPendingRequests(result.requests);
+                    } else {
+                        console.error('Failed to load pending requests:', result.error);
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getLeaveRequests('Pending');
+        }
+
+        function displayPendingRequests(requests) {
+            const container = document.getElementById('pendingContainer');
+
+            if (requests.length === 0) {
+                container.innerHTML = '<div class="empty-state">No pending requests</div>';
+                return;
+            }
+
+            let html = '';
+            requests.forEach(request => {
+                html += `
+                    <div class="request-item">
+                        <div class="request-header">
+                            <span class="request-id">${request['Request ID']}</span>
+                            <span class="status-badge status-pending">${request.Status}</span>
+                        </div>
+                        <div><strong>${request['Employee Name']}</strong></div>
+                        <div>${request['Leave Type']}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
+                        <div><small>${request['Days Requested']} days</small></div>
+                        <div class="manager-actions">
+                            <button class="btn btn-small btn-success" onclick="approveRequest('${request['Request ID']}')">Approve</button>
+                            <button class="btn btn-small btn-danger" onclick="rejectRequest('${request['Request ID']}')">Reject</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Load recent requests
+        function loadRecentRequests() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        allRequests = result.requests;
+                        displayRecentRequests(result.requests);
+                        updateStatistics();
+                    } else {
+                        console.error('Failed to load requests:', result.error);
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getLeaveRequests();
+        }
+
+        function displayRecentRequests(requests) {
+            const container = document.getElementById('recentContainer');
+
+            if (requests.length === 0) {
+                container.innerHTML = '<div class="empty-state">No requests found</div>';
+                return;
+            }
+
+            let html = '';
+            requests.slice(0, 10).forEach(request => {
+                const statusClass = `status-${request.Status.toLowerCase()}`;
+                html += `
+                    <div class="request-item">
+                        <div class="request-header">
+                            <span class="request-id">${request['Request ID']}</span>
+                            <span class="status-badge ${statusClass}">${request.Status}</span>
+                        </div>
+                        <div><strong>${request['Employee Name']}</strong></div>
+                        <div>${request['Leave Type']}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
+                        <div><small>${request['Days Requested']} days</small></div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Approve/reject requests
+        function approveRequest(requestId) {
+            const comments = prompt('Comments (optional):') || '';
+            updateRequestStatus(requestId, 'Approved', comments);
+        }
+
+        function rejectRequest(requestId) {
+            const comments = prompt('Reason for rejection:');
+            if (comments) {
+                updateRequestStatus(requestId, 'Rejected', comments);
+            }
+        }
+
+        function updateRequestStatus(requestId, status, comments) {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('pendingContainer', result.message);
+                        loadPendingRequests();
+                        loadRecentRequests();
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .updateRequestStatus(requestId, status, 'manager@company.com', comments);
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            if (allRequests.length === 0) return;
+
+            const pending = allRequests.filter(r => r.Status === 'Pending').length;
+            const approved = allRequests.filter(r => r.Status === 'Approved').length;
+            const totalDays = allRequests
+                .filter(r => r.Status === 'Approved')
+                .reduce((sum, r) => sum + (r['Days Requested'] || 0), 0);
+
+            document.getElementById('totalRequests').textContent = allRequests.length;
+            document.getElementById('pendingRequests').textContent = pending;
+            document.getElementById('approvedRequests').textContent = approved;
+            document.getElementById('totalDaysOff').textContent = totalDays;
+        }
+
+        // Show team calendar
+        function showTeamCalendar() {
+            google.script.run.showTeamCalendar();
+        }
+
+        // Utility functions
+        function formatDate(date) {
+            if (!date) return '';
+            const d = new Date(date);
+            return d.toLocaleDateString();
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            element.appendChild(successDiv);
+            setTimeout(() => successDiv.remove(), 3000);
+        }
+
+        function showError(error) {
+            const message = error.message || error.toString();
+            console.error('Error:', error);
+            alert('Error: ' + message);
+        }
+    </script>
+</body>
+</html>
