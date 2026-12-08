@@ -734,3 +734,11 @@ test('formula injection: reasons, approval comments, rejection reasons and holid
   });
   assert.deepEqual(rt.values('Holidays').slice(1).map(r => r[1]), payloads.map(payload => payload.trim()));
 });
+
+test('leave report: a sheet named Leave Report that LeaveFlow did not write is never cleared', () => {
+  const rt = setUpTeam();
+  rt.eval("SpreadsheetApp.getActive().insertSheet('Leave Report').getRange(1, 1, 2, 1).setValues([['My own report'], ['keep me']])");
+  rt.call('generateReports');
+  assert.match(rt.state.alerts.at(-1).prompt, /not written by LeaveFlow, so it was left alone/);
+  assert.deepEqual(rt.values('Leave Report'), [['My own report'], ['keep me']]);
+});

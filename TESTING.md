@@ -143,6 +143,8 @@ Line numbers in the second column refer to the original import (commit `cec3bd1`
   - `idtest` and `formula` could not call `nextRequestId_`, `normalizeDecision_` and `applyAccrualAndCarryOver` (they need arguments or a UI); `blast` could not call one function. Those are covered by our unit tests.
   - `smoke` notes that `help.html` and `styles.html` make no bridge call: expected, they are a static page and shared CSS.
 
+**Fixed during the final review:** writing the "Leave Report" sheet cleared any existing sheet of that name, including one the user made. A sheet whose first cell is not LeaveFlow's own report title is now left alone, with a message saying why (unit test added).
+
 ## Manual checklist (real Google Sheets)
 
 1. Install the test deployment and open a new spreadsheet: **Extensions > LeaveFlow** shows Open LeaveFlow, Submit Leave Request, View Team Calendar, Setup Leave System, Recalculate Balances, Leave Settings, Apply Accrual and Carry-Over, Manage Approvers, Generate Reports and Help.

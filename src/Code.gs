@@ -1753,7 +1753,12 @@ function buildLeaveReport_(ctx) {
   ];
 
   let sheet = ctx.spreadsheet.getSheetByName(CONFIG.REPORT_SHEET);
-  if (!sheet) sheet = ctx.spreadsheet.insertSheet(CONFIG.REPORT_SHEET);
+  if (!sheet) {
+    sheet = ctx.spreadsheet.insertSheet(CONFIG.REPORT_SHEET);
+  } else if (sheet.getLastRow() > 0 && String(sheet.getRange(1, 1).getValue()).indexOf('Leave report: ') !== 0) {
+    // Never clear a sheet of that name that LeaveFlow did not write.
+    throw new Error(`A sheet named "${CONFIG.REPORT_SHEET}" already exists and was not written by LeaveFlow, so it was left alone. Rename that sheet and run the report again.`);
+  }
   sheet.clear();
   sheet.getRange(1, 1).setValue(`Leave report: leave year ${year.label} (${year.rangeText})`).setFontWeight('bold').setFontSize(14);
   sheet.getRange(2, 1).setValue(`Generated ${Utilities.formatDate(new Date(), ctx.timeZone, 'yyyy-MM-dd HH:mm')} (${ctx.timeZone}). Days are working days; weekends and holidays are not counted.`);
