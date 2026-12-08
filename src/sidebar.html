@@ -253,21 +253,21 @@
         </div>
 
         <div class="form-group">
-            <label>Employee:</label>
+            <label for="employeeSelect">Employee:</label>
             <select id="employeeSelect">
                 <option value="">Loading employees...</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label>Leave Type:</label>
+            <label for="leaveTypeSelect">Leave Type:</label>
             <select id="leaveTypeSelect">
                 <option value="">Loading leave types...</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label>Date Range:</label>
+            <label for="startDate">Date Range:</label>
             <div class="date-range">
                 <input type="date" id="startDate" placeholder="Start Date">
                 <input type="date" id="endDate" placeholder="End Date">
@@ -275,7 +275,7 @@
         </div>
 
         <div class="form-group">
-            <label>Reason:</label>
+            <label for="reason">Reason:</label>
             <textarea id="reason" rows="3" placeholder="Reason for leave..."></textarea>
         </div>
 
@@ -291,7 +291,7 @@
         <div class="section-title">
             <span class="icon">⚖️</span>
             My Leave Balance
-            <select id="balanceEmployeeSelect" onchange="loadUserBalance()" style="margin-left: auto; width: auto; font-size: 12px;">
+            <select id="balanceEmployeeSelect" onchange="loadUserBalance()" style="margin-left: auto; width: auto; font-size: 12px;" aria-label="Select employee">
                 <option value="">Select employee...</option>
             </select>
         </div>
@@ -299,6 +299,38 @@
         <div id="balanceContainer" class="loading">
             Select an employee to view balance
         </div>
+    </div>
+
+    <!-- Leave Rules -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">📆</span>
+            Leave Rules
+        </div>
+
+        <div id="rulesContainer" class="loading">
+            Loading leave rules...
+        </div>
+
+        <button class="btn" onclick="openLeaveSettings()">Open Leave Settings</button>
+
+        <div class="form-group">
+            <label for="accrualEmployeeSelect">Accrued entitlement for:</label>
+            <select id="accrualEmployeeSelect">
+                <option value="">Select employee...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="accrualAsOf">As of date:</label>
+            <input type="date" id="accrualAsOf">
+        </div>
+
+        <button class="btn" onclick="checkAccrual()">Show accrued entitlement</button>
+        <div id="accrualContainer"></div>
+
+        <button class="btn btn-danger" onclick="applyAccrual()">Apply Accrual and Carry-Over</button>
+        <div id="applyAccrualResult"></div>
     </div>
 
     <!-- Pending Requests (Manager View) -->
@@ -358,10 +390,13 @@
         let leaveTypes = [];
         let allRequests = [];
 
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
         // Initialize the sidebar
         document.addEventListener('DOMContentLoaded', function() {
             loadEmployees();
             loadLeaveTypes();
+            loadLeaveRules();
             loadPendingRequests();
             loadRecentRequests();
             updateStatistics();
@@ -383,7 +418,7 @@
         }
 
         function populateEmployeeSelects() {
-            const selects = ['employeeSelect', 'balanceEmployeeSelect'];
+            const selects = ['employeeSelect', 'balanceEmployeeSelect', 'accrualEmployeeSelect'];
 
             selects.forEach(selectId => {
                 const select = document.getElementById(selectId);
@@ -516,13 +551,124 @@
             balances.forEach(balance => {
                 html += `
                     <div class="balance-item">
-                        <span class="balance-type">${balance['Leave Type']}</span>
-                        <span class="balance-days">${balance.Available}/${balance.Entitlement} days</span>
+                        <span class="balance-type">${escapeHtml(balance['Leave Type'])}</span>
+                        <span class="balance-days">${escapeHtml(balance.Available)}/${escapeHtml(balance.Entitlement)} days</span>
                     </div>
                 `;
             });
 
             container.innerHTML = html;
+        }
+
+        // Leave rules: working week, public holidays and the accrual rule
+        function loadLeaveRules() {
+            document.getElementById('accrualAsOf').value = new Date().toISOString().split('T')[0];
+
+            google.script.run
+                .withSuccessHandler(displayLeaveRules)
+                .withFailureHandler(function(error) {
+                    const container = document.getElementById('rulesContainer');
+                    container.className = '';
+                    container.innerHTML = '<div class="error">' + escapeHtml('Failed to load leave rules: ' + error) + '</div>';
+                })
+                .getLeaveSettings();
+        }
+
+        function displayLeaveRules(settings) {
+            const container = document.getElementById('rulesContainer');
+            container.className = '';
+
+            const week = settings.workingWeek || {};
+            const policy = settings.policy || {};
+            const holidayCount = (settings.holidays || []).length;
+
+            let accrualLine = escapeHtml(settings.policyMessage || 'No accrual rule saved yet');
+            if (settings.policyConfigured) {
+                accrualLine = escapeHtml(policy.rate) + ' day(s) per ' +
+                    escapeHtml(policy.frequency === 'annual' ? 'leave year' : 'month');
+            }
+
+            let html = `
+                <div class="balance-item">
+                    <span class="balance-type">Working week</span>
+                    <span class="balance-days">${escapeHtml(week.label)}</span>
+                </div>
+                <div class="balance-item">
+                    <span class="balance-type">Public holidays</span>
+                    <span class="balance-days">${escapeHtml(holidayCount)}</span>
+                </div>
+                <div class="balance-item">
+                    <span class="balance-type">Accrual</span>
+                    <span class="balance-days">${accrualLine}</span>
+                </div>
+            `;
+
+            if (!week.configured) {
+                html += '<div class="empty-state">Using the Monday-Friday default. Set your own working week in Leave Settings.</div>';
+            }
+            if (holidayCount === 0) {
+                html += '<div class="empty-state">The holiday list starts empty. Add the holidays your organisation observes.</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function openLeaveSettings() {
+            google.script.run.showLeaveSettings();
+        }
+
+        function checkAccrual() {
+            const employeeId = document.getElementById('accrualEmployeeSelect').value;
+            const asOf = document.getElementById('accrualAsOf').value;
+            const container = document.getElementById('accrualContainer');
+
+            if (!employeeId) {
+                container.innerHTML = '<div class="error">Select an employee first.</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading">Calculating...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result.success) {
+                        container.innerHTML = '<div class="error">' + escapeHtml(result.error) + '</div>';
+                        return;
+                    }
+                    container.innerHTML = `
+                        <div class="request-item">
+                            <div><strong>${escapeHtml(result.employeeName)}</strong></div>
+                            <div>Accrued: ${escapeHtml(result.accruedDays)} day(s) of ${escapeHtml(result.leaveType)}</div>
+                            <div>Taken: ${escapeHtml(result.takenDays)} day(s)</div>
+                            <div>Remaining: ${escapeHtml(result.remainingDays)} day(s)</div>
+                            <div><small>Leave year ${escapeHtml(result.leaveYearStart)} to ${escapeHtml(result.leaveYearEnd)}</small></div>
+                            <div><small>${escapeHtml(result.basis)}</small></div>
+                        </div>
+                    `;
+                })
+                .withFailureHandler(function(error) {
+                    container.innerHTML = '<div class="error">' + escapeHtml('Error: ' + error) + '</div>';
+                })
+                .calculateAccruedEntitlement(employeeId, asOf);
+        }
+
+        function applyAccrual() {
+            const container = document.getElementById('applyAccrualResult');
+            container.innerHTML = '<div class="loading">Waiting for your confirmation...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    container.innerHTML = '<div class="' + (result.success ? 'success' : 'error') + '">' +
+                        escapeHtml(result.success ? result.message : result.error) + '</div>';
+                    if (result.success) {
+                        loadUserBalance();
+                        loadLeaveRules();
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    container.innerHTML = '<div class="error">' + escapeHtml('Error: ' + error) + '</div>';
+                })
+                .applyAccrualAndCarryOver();
         }
 
         // Load pending requests
@@ -554,15 +700,15 @@
                 html += `
                     <div class="request-item">
                         <div class="request-header">
-                            <span class="request-id">${request['Request ID']}</span>
-                            <span class="status-badge status-pending">${request.Status}</span>
+                            <span class="request-id">${escapeHtml(request['Request ID'])}</span>
+                            <span class="status-badge status-pending">${escapeHtml(request.Status)}</span>
                         </div>
-                        <div><strong>${request['Employee Name']}</strong></div>
-                        <div>${request['Leave Type']}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
-                        <div><small>${request['Days Requested']} days</small></div>
+                        <div><strong>${escapeHtml(request['Employee Name'])}</strong></div>
+                        <div>${escapeHtml(request['Leave Type'])}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
+                        <div><small>${escapeHtml(request["Days Requested"])} working day(s)</small></div>
                         <div class="manager-actions">
-                            <button class="btn btn-small btn-success" onclick="approveRequest('${request['Request ID']}')">Approve</button>
-                            <button class="btn btn-small btn-danger" onclick="rejectRequest('${request['Request ID']}')">Reject</button>
+                            <button class="btn btn-small btn-success" data-request-id="${escapeHtml(request['Request ID'])}" onclick="approveRequest(this.dataset.requestId)">Approve</button>
+                            <button class="btn btn-small btn-danger" data-request-id="${escapeHtml(request['Request ID'])}" onclick="rejectRequest(this.dataset.requestId)">Reject</button>
                         </div>
                     </div>
                 `;
@@ -597,16 +743,16 @@
 
             let html = '';
             requests.slice(0, 10).forEach(request => {
-                const statusClass = `status-${request.Status.toLowerCase()}`;
+                const statusClass = `status-${escapeHtml(String(request.Status || '').toLowerCase())}`;
                 html += `
                     <div class="request-item">
                         <div class="request-header">
-                            <span class="request-id">${request['Request ID']}</span>
-                            <span class="status-badge ${statusClass}">${request.Status}</span>
+                            <span class="request-id">${escapeHtml(request['Request ID'])}</span>
+                            <span class="status-badge ${statusClass}">${escapeHtml(request.Status)}</span>
                         </div>
-                        <div><strong>${request['Employee Name']}</strong></div>
-                        <div>${request['Leave Type']}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
-                        <div><small>${request['Days Requested']} days</small></div>
+                        <div><strong>${escapeHtml(request['Employee Name'])}</strong></div>
+                        <div>${escapeHtml(request['Leave Type'])}: ${formatDate(request['Start Date'])} - ${formatDate(request['End Date'])}</div>
+                        <div><small>${escapeHtml(request["Days Requested"])} working day(s)</small></div>
                     </div>
                 `;
             });
@@ -639,7 +785,7 @@
                     }
                 })
                 .withFailureHandler(showError)
-                .updateRequestStatus(requestId, status, 'manager@company.com', comments);
+                .updateRequestStatus(requestId, status, comments);
         }
 
         // Update statistics

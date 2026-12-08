@@ -6,6 +6,26 @@
 
 LeaveFlow is a Google Sheets add-on designed to simplify employee leave tracking and absence management. It provides a centralized system for employees to request leave, for managers to approve or reject requests, and for HR to maintain accurate records of leave balances. This tool streamlines the entire leave management process, reducing administrative burden and improving transparency.
 
+## 1a. Current implementation status
+
+Sections 2 onward describe the intended product. This is what the code in this folder actually does today.
+
+**Working**
+
+*   Request submission, leave balances, team calendar and the request list.
+*   **Days are counted as working days.** `daysRequested` excludes Saturdays and Sundays, and a request is rejected outright if the range contains no working days or if the employee's available balance does not cover it.
+*   **Approvals record the real approver.** `updateRequestStatus` writes `Session.getActiveUser().getEmail()` into `Approved By`. The hardcoded `manager@company.com` is gone.
+*   **Approvals are authorized.** Approve/reject is refused unless the signed-in user is on the configured approver list (LeaveFlow > Manage Approvers, stored in document properties). If no list is configured, only the address in the request's `Manager Email` column may decide it. Nobody can decide their own request, and an already-decided request cannot be re-decided. Refusals return a clear message and write nothing.
+*   **Manager notification is a real email.** `sendManagerNotification` sends via `MailApp` and returns whether it went out; the submission message states plainly whether the manager was emailed and why not if it failed. No more "Email sent" log for mail that never left.
+
+**Not implemented**
+
+*   Approving directly from the notification email (approval happens in the sidebar).
+*   Leave accrual over time — entitlements are static per employee.
+*   "Generate Reports" is an informational dialog, not a report.
+
+**Scopes** (`appsscript.json`): `spreadsheets.currentonly`, `script.container.ui`, `script.send_mail` (manager notifications), `userinfo.email` (approver identity and authorization).
+
 ## 2. Core Features
 
 *   **Leave Request Submission:**

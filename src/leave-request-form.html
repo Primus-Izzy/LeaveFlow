@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>Submit Leave Request</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f8f9fa;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 4px 2px;
+        }
+
+        .btn:hover {
+            background: #138496;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .success {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .loading {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <div class="form-group">
+            <label for="employeeSelect">Employee:</label>
+            <select id="employeeSelect">
+                <option value="">Loading employees...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="leaveTypeSelect">Leave Type:</label>
+            <select id="leaveTypeSelect">
+                <option value="">Loading leave types...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="startDate">Date Range:</label>
+            <div class="date-range">
+                <input type="date" id="startDate">
+                <input type="date" id="endDate" aria-label="Leave end date">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="reason">Reason:</label>
+            <textarea id="reason" rows="3" placeholder="Reason for leave..."></textarea>
+        </div>
+
+        <div id="result"></div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="google.script.host.close()">Cancel</button>
+            <button class="btn" id="submitBtn" onclick="submitRequest()">Submit Request</button>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEmployees();
+            loadLeaveTypes();
+            setDefaultDates();
+        });
+
+        function loadEmployees() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    const select = document.getElementById('employeeSelect');
+                    select.innerHTML = '<option value="">Select employee...</option>';
+                    if (result.success) {
+                        result.employees.forEach(function(employee) {
+                            const name = employee['First Name'] + ' ' + employee['Last Name'];
+                            select.add(new Option(name, employee['Employee ID']));
+                        });
+                    } else {
+                        showResult('Failed to load employees: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    showResult('Failed to load employees: ' + error, 'error');
+                })
+                .getEmployees();
+        }
+
+        function loadLeaveTypes() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    const select = document.getElementById('leaveTypeSelect');
+                    select.innerHTML = '<option value="">Select leave type...</option>';
+                    if (result.success) {
+                        result.leaveTypes.forEach(function(leaveType) {
+                            select.add(new Option(leaveType['Leave Type'], leaveType['Leave Type']));
+                        });
+                    } else {
+                        showResult('Failed to load leave types: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    showResult('Failed to load leave types: ' + error, 'error');
+                })
+                .getLeaveTypes();
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            document.getElementById('startDate').value = today.toISOString().split('T')[0];
+            document.getElementById('endDate').value = tomorrow.toISOString().split('T')[0];
+        }
+
+        function showResult(message, type) {
+            document.getElementById('result').innerHTML = '<div class="' + type + '">' + escapeHtml(message) + '</div>';
+        }
+
+        function submitRequest() {
+            const requestData = {
+                employeeId: document.getElementById('employeeSelect').value,
+                leaveType: document.getElementById('leaveTypeSelect').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                reason: document.getElementById('reason').value
+            };
+
+            if (!requestData.employeeId || !requestData.leaveType || !requestData.startDate || !requestData.endDate) {
+                showResult('Please fill in all required fields', 'error');
+                return;
+            }
+
+            if (new Date(requestData.endDate) < new Date(requestData.startDate)) {
+                showResult('End date must be on or after the start date', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            showResult('Submitting request...', 'loading');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showResult(result.message, 'success');
+                        setTimeout(function() { google.script.host.close(); }, 1200);
+                    } else {
+                        submitBtn.disabled = false;
+                        showResult(result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    submitBtn.disabled = false;
+                    showResult('Error: ' + error, 'error');
+                })
+                .submitLeaveRequest(requestData);
+        }
+    </script>
+</body>
+</html>

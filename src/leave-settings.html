@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>LeaveFlow Settings</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f8f9fa;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #17a2b8;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .hint {
+            color: #666;
+            font-size: 12px;
+            margin: 0 0 12px 0;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .weekday-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .weekday {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 2px;
+        }
+
+        .weekday input {
+            margin: 0;
+        }
+
+        .weekday label {
+            font-weight: normal;
+            font-size: 13px;
+        }
+
+        .btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            background: #138496;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .holiday-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            background: #fafafa;
+            font-size: 13px;
+        }
+
+        .holiday-date {
+            font-weight: bold;
+            color: #17a2b8;
+        }
+
+        .repeat-flag {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            padding: 12px;
+            color: #666;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .success {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .loading {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+    </style>
+</head>
+<body>
+    <!-- Working week -->
+    <div class="section">
+        <div class="section-title">Working week</div>
+        <p class="hint">
+            Tick the weekdays your organisation works. Leave day counts use these
+            days only, so a Sunday-Thursday or Saturday-Wednesday week works the
+            same as Monday-Friday. Half-days are not supported.
+        </p>
+
+        <div class="weekday-grid">
+            <div class="weekday">
+                <input type="checkbox" id="workday0">
+                <label for="workday0">Sunday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday1">
+                <label for="workday1">Monday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday2">
+                <label for="workday2">Tuesday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday3">
+                <label for="workday3">Wednesday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday4">
+                <label for="workday4">Thursday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday5">
+                <label for="workday5">Friday</label>
+            </div>
+            <div class="weekday">
+                <input type="checkbox" id="workday6">
+                <label for="workday6">Saturday</label>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="saveWeekBtn" onclick="saveWorkingWeek()">Save working week</button>
+        </div>
+        <div id="weekResult"></div>
+    </div>
+
+    <!-- Accrual rule -->
+    <div class="section">
+        <div class="section-title">Leave accrual rule</div>
+        <p class="hint">
+            Accrual is calculated from each employee's Start Date on the Employees
+            sheet and the leave they have actually taken. Nothing accrues until a
+            rate is saved here.
+        </p>
+
+        <div class="form-group">
+            <label for="policyLeaveType">Leave type this rule applies to:</label>
+            <select id="policyLeaveType">
+                <option value="Annual Leave">Annual Leave</option>
+            </select>
+        </div>
+
+        <div class="field-grid">
+            <div class="form-group">
+                <label for="policyFrequency">Accrual frequency:</label>
+                <select id="policyFrequency">
+                    <option value="monthly">Monthly</option>
+                    <option value="annual">Annual</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="policyRate">Days per period:</label>
+                <input type="number" id="policyRate" min="0" step="0.01">
+            </div>
+        </div>
+
+        <div class="field-grid">
+            <div class="form-group">
+                <label for="policyCarryOverCap">Carry-over cap (days):</label>
+                <input type="number" id="policyCarryOverCap" min="0" step="0.5">
+            </div>
+            <div class="form-group">
+                <label for="policyMaxBalance">Maximum balance (blank = none):</label>
+                <input type="number" id="policyMaxBalance" min="0" step="0.5">
+            </div>
+        </div>
+
+        <div class="field-grid">
+            <div class="form-group">
+                <label for="policyYearMonth">Leave year starts in:</label>
+                <select id="policyYearMonth"></select>
+            </div>
+            <div class="form-group">
+                <label for="policyYearDay">Leave year start day:</label>
+                <input type="number" id="policyYearDay" min="1" max="31" step="1">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="savePolicyBtn" onclick="savePolicy()">Save accrual rule</button>
+        </div>
+        <div id="policyResult"></div>
+    </div>
+
+    <!-- Public holidays -->
+    <div class="section">
+        <div class="section-title">Public holidays</div>
+        <p class="hint">
+            This list starts empty. LeaveFlow ships no national holiday calendar,
+            because holidays differ by country, state and employer — add the days
+            your organisation observes. Holidays inside a leave request are not
+            counted as leave.
+        </p>
+
+        <div class="field-grid">
+            <div class="form-group">
+                <label for="holidayDate">Date:</label>
+                <input type="date" id="holidayDate">
+            </div>
+            <div class="form-group">
+                <label for="holidayName">Holiday name:</label>
+                <input type="text" id="holidayName" placeholder="e.g. National Day">
+            </div>
+        </div>
+
+        <div class="weekday" style="margin-bottom: 12px;">
+            <input type="checkbox" id="holidayRepeats">
+            <label for="holidayRepeats">Repeats every year on the same date</label>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="addHolidayBtn" onclick="addHolidayEntry()">Add holiday</button>
+        </div>
+        <div id="holidayResult"></div>
+
+        <div id="holidayList" class="loading">Loading holidays...</div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-secondary" onclick="google.script.host.close()">Close</button>
+    </div>
+
+    <script>
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateMonths();
+            loadSettings();
+        });
+
+        function populateMonths() {
+            const select = document.getElementById('policyYearMonth');
+            MONTH_NAMES.forEach(function(name, index) {
+                select.add(new Option(name, String(index + 1)));
+            });
+        }
+
+        function loadSettings() {
+            google.script.run
+                .withSuccessHandler(function(settings) {
+                    applyWorkingWeek(settings.workingWeek);
+                    applyPolicy(settings.policy, settings.leaveTypes);
+                    displayHolidays(settings.holidays, settings.holidaysMessage);
+                })
+                .withFailureHandler(function(error) {
+                    showResult('holidayResult', 'Failed to load settings: ' + error, 'error');
+                    document.getElementById('holidayList').innerHTML = '';
+                })
+                .getLeaveSettings();
+        }
+
+        function applyWorkingWeek(workingWeek) {
+            const days = (workingWeek && workingWeek.days) || [];
+            for (let day = 0; day <= 6; day++) {
+                document.getElementById('workday' + day).checked = days.indexOf(day) !== -1;
+            }
+            if (workingWeek && !workingWeek.configured) {
+                showResult('weekResult', 'Showing the Monday-Friday default. Save to set your own working week.', 'loading');
+            }
+        }
+
+        function applyPolicy(policy, leaveTypes) {
+            const typeSelect = document.getElementById('policyLeaveType');
+            const types = (leaveTypes && leaveTypes.length) ? leaveTypes : [];
+            if (types.length) {
+                typeSelect.innerHTML = '';
+                types.forEach(function(type) { typeSelect.add(new Option(type, type)); });
+            }
+            if (!policy) return;
+
+            if (types.indexOf(policy.leaveType) === -1 && policy.leaveType) {
+                typeSelect.add(new Option(policy.leaveType, policy.leaveType));
+            }
+            typeSelect.value = policy.leaveType;
+            document.getElementById('policyFrequency').value = policy.frequency;
+            document.getElementById('policyRate').value = policy.rate > 0 ? policy.rate : '';
+            document.getElementById('policyCarryOverCap').value = policy.carryOverCap;
+            document.getElementById('policyMaxBalance').value = (policy.maxBalance === null || policy.maxBalance === undefined) ? '' : policy.maxBalance;
+            document.getElementById('policyYearMonth').value = String(policy.leaveYearStartMonth);
+            document.getElementById('policyYearDay').value = policy.leaveYearStartDay;
+        }
+
+        function saveWorkingWeek() {
+            const days = [];
+            for (let day = 0; day <= 6; day++) {
+                if (document.getElementById('workday' + day).checked) days.push(day);
+            }
+            if (days.length === 0) {
+                showResult('weekResult', 'Select at least one working day.', 'error');
+                return;
+            }
+
+            const button = document.getElementById('saveWeekBtn');
+            button.disabled = true;
+            showResult('weekResult', 'Saving...', 'loading');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    showResult('weekResult', result.success ? result.message : result.error, result.success ? 'success' : 'error');
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    showResult('weekResult', 'Error: ' + error, 'error');
+                })
+                .setWorkingWeek(days);
+        }
+
+        function savePolicy() {
+            const policyData = {
+                leaveType: document.getElementById('policyLeaveType').value,
+                frequency: document.getElementById('policyFrequency').value,
+                rate: document.getElementById('policyRate').value,
+                carryOverCap: document.getElementById('policyCarryOverCap').value,
+                maxBalance: document.getElementById('policyMaxBalance').value,
+                leaveYearStartMonth: document.getElementById('policyYearMonth').value,
+                leaveYearStartDay: document.getElementById('policyYearDay').value
+            };
+
+            const button = document.getElementById('savePolicyBtn');
+            button.disabled = true;
+            showResult('policyResult', 'Saving...', 'loading');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    showResult('policyResult', result.success ? result.message : result.error, result.success ? 'success' : 'error');
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    showResult('policyResult', 'Error: ' + error, 'error');
+                })
+                .setLeavePolicy(policyData);
+        }
+
+        function addHolidayEntry() {
+            const holidayData = {
+                date: document.getElementById('holidayDate').value,
+                name: document.getElementById('holidayName').value,
+                repeatsAnnually: document.getElementById('holidayRepeats').checked
+            };
+
+            if (!holidayData.date || !holidayData.name) {
+                showResult('holidayResult', 'Enter both a date and a name.', 'error');
+                return;
+            }
+
+            const button = document.getElementById('addHolidayBtn');
+            button.disabled = true;
+            showResult('holidayResult', 'Adding...', 'loading');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    showResult('holidayResult', result.success ? result.message : result.error, result.success ? 'success' : 'error');
+                    if (result.success) {
+                        document.getElementById('holidayName').value = '';
+                        document.getElementById('holidayRepeats').checked = false;
+                        loadSettings();
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    showResult('holidayResult', 'Error: ' + error, 'error');
+                })
+                .addHoliday(holidayData);
+        }
+
+        function removeHolidayEntry(dateKey, name) {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    showResult('holidayResult', result.success ? result.message : result.error, result.success ? 'success' : 'error');
+                    if (result.success) loadSettings();
+                })
+                .withFailureHandler(function(error) {
+                    showResult('holidayResult', 'Error: ' + error, 'error');
+                })
+                .removeHoliday(dateKey, name);
+        }
+
+        function displayHolidays(holidays, message) {
+            const container = document.getElementById('holidayList');
+            container.className = '';
+
+            if (!holidays || holidays.length === 0) {
+                container.innerHTML = '<div class="empty-state">' +
+                    escapeHtml(message || 'No public holidays have been added yet.') + '</div>';
+                return;
+            }
+
+            let html = '';
+            holidays.forEach(function(holiday) {
+                html += `
+                    <div class="holiday-item">
+                        <span>
+                            <span class="holiday-date">${escapeHtml(holiday.date)}</span>
+                            ${escapeHtml(holiday.name)}
+                            <span class="repeat-flag">${holiday.repeatsAnnually ? '(every year)' : ''}</span>
+                        </span>
+                        <button class="btn btn-danger btn-small"
+                                data-date="${escapeHtml(holiday.date)}"
+                                data-name="${escapeHtml(holiday.name)}"
+                                onclick="removeHolidayEntry(this.dataset.date, this.dataset.name)">Remove</button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function showResult(elementId, message, type) {
+            document.getElementById(elementId).innerHTML =
+                '<div class="' + escapeHtml(type) + '">' + escapeHtml(message) + '</div>';
+        }
+    </script>
+</body>
+</html>
